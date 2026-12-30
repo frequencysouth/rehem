@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הרחם ניהול טכני</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+/* Layout: one operating column — summary strip, then the technician schedule grouped by month; each row expands into three tabs fed by the artist form */
+:root{
+  --bg:#F1F2EE; --surface:#FFFFFF; --sunk:#E7E9E3; --line:#D6D9D0;
+  --ink:#1C2129; --muted:#5E6570; --faint:#8A909A;
+  --accent:#3B3FB6; --accent-soft:#E4E5F7;
+  --mk:#B0336B; --mk-soft:#F8E3EC;   /* שיווק */
+  --tc:#1E6A8C; --tc-soft:#DDEEF5;   /* טכני */
+  --gn:#3D7A3A; --gn-soft:#E2F0DF;   /* מידע כללי */
+  --warn:#A8620A; --warn-soft:#FBEBD3;
+  --crit:#B3261E; --crit-soft:#F9DEDB;
+  --f-display:"Rubik","Heebo",system-ui,sans-serif;
+  --f-body:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r:10px;
+  --t1:#2F6FB0;--t1s:#E2EDF8;--t2:#2C7D4F;--t2s:#DFF0E5;--t3:#8240A3;--t3s:#F0E4F6;--t4:#B5600E;--t4s:#FBEBD8;--t5:#A82D5B;--t5s:#F8E2EB;--t6:#0F7479;--t6s:#DCF0F0;--t7:#6E5C24;--t7s:#F0EBDC;--t8:#4650C2;--t8s:#E5E7F8;--wk:#F4F1E8;--today:#FFF6D6;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171C; --surface:#1C2027; --sunk:#232831; --line:#313744;
+  --ink:#E8EAEE; --muted:#A3AAB5; --faint:#78808C;
+  --accent:#9EA2FF; --accent-soft:#2A2D55;
+  --mk:#F07DAE; --mk-soft:#3E2231; --tc:#6FC0E3; --tc-soft:#1C3440; --gn:#8BCB86; --gn-soft:#203421;
+  --warn:#F0B35C; --warn-soft:#3B2C16; --crit:#FF8A80; --crit-soft:#422120;
+  --t1:#7FB4F0;--t1s:#1D2D40;--t2:#7CCB98;--t2s:#1C3226;--t3:#C99BE6;--t3s:#2F2240;--t4:#F0AE63;--t4s:#3A2A16;--t5:#F08DB4;--t5s:#3D1F2C;--t6:#6FCFCF;--t6s:#173535;--t7:#D3C07F;--t7s:#332D19;--t8:#9CA4FF;--t8s:#252A4D;--wk:#20242B;--today:#3A3317;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171C; --surface:#1C2027; --sunk:#232831; --line:#313744;
+  --ink:#E8EAEE; --muted:#A3AAB5; --faint:#78808C;
+  --accent:#9EA2FF; --accent-soft:#2A2D55;
+  --mk:#F07DAE; --mk-soft:#3E2231; --tc:#6FC0E3; --tc-soft:#1C3440; --gn:#8BCB86; --gn-soft:#203421;
+  --warn:#F0B35C; --warn-soft:#3B2C16; --crit:#FF8A80; --crit-soft:#422120;
+  --t1:#7FB4F0;--t1s:#1D2D40;--t2:#7CCB98;--t2s:#1C3226;--t3:#C99BE6;--t3s:#2F2240;--t4:#F0AE63;--t4s:#3A2A16;--t5:#F08DB4;--t5s:#3D1F2C;--t6:#6FCFCF;--t6s:#173535;--t7:#D3C07F;--t7s:#332D19;--t8:#9CA4FF;--t8s:#252A4D;--wk:#20242B;--today:#3A3317;
+  color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1400px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+.top h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0;width:220px;font:inherit;color:var(--ink)}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+
+.summary{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.tile .lbl{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.tile .val{font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.2;margin-top:4px}
+.tile.next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tile.next .lbl{color:inherit;opacity:.7}
+.tile.next .val{font-size:20px}
+.tile.next .meta{font-size:13px;opacity:.8;margin-top:2px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:9px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.count{font-size:13px;color:var(--muted)}
+
+.month{font-family:var(--f-display);font-size:15px;font-weight:500;color:var(--muted);margin:22px 0 8px;display:flex;align-items:center;gap:10px}
+.month::after{content:"";flex:1;height:1px;background:var(--line)}
+.month.alert{color:var(--warn)}
+.show{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.show.soon{border-inline-start:4px solid var(--warn)}
+.show.urgent{border-inline-start:4px solid var(--crit)}
+.bar-end{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.linkbtn{border:0;background:none;color:var(--accent);font-size:13px;padding:0;text-decoration:underline;text-underline-offset:3px}
+.head{display:flex;align-items:stretch}
+.head .row{flex:1;min-width:0}
+.hidebtn{flex:none;width:34px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--faint);border-inline-end:1px solid transparent}
+.hidebtn:hover{color:var(--ink);background:var(--sunk)}
+.show.is-hidden,.tbl tr.is-hidden{opacity:.5}
+.date .full{font-size:11px;color:var(--faint);margin-top:2px}
+.assign label.wide{flex:2 1 260px;max-width:none}
+.assign .cnt{font-weight:400;color:var(--faint);font-size:11px}
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-size:12px;font-weight:600;color:var(--muted);padding:10px 10px;border-bottom:1px solid var(--line);background:var(--sunk)}
+.tbl td{padding:4px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .mrow td{font-family:var(--f-display);font-weight:700;font-size:15px;color:var(--accent);background:var(--accent-soft);padding:9px 12px;border-bottom:2px solid var(--accent)}
+.tbl th{background:var(--ink)!important;color:var(--bg)!important}
+.tbl tr.wknd td{background:var(--wk)}
+.tbl tr.today td{background:var(--today)}
+.tbl tr.wknd .wk{color:var(--t4);font-weight:600}
+.tbl td.tone{background:var(--ts);border-inline-start:3px solid var(--tc)}
+.tbl td.tone .cell{color:var(--tc);font-weight:600}
+.tbl td.tech-on .tw{display:flex;align-items:center;gap:6px}
+.tbl td.tech-on .tw::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--tc)}
+.tbl td.tech-on .cell{color:var(--tc);font-weight:600}
+.tbl td.need{background:var(--warn-soft)}
+.tbl td.need .cell::placeholder{color:var(--warn);opacity:.9}
+.tbl td.has-notes .cell{font-style:normal}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shotbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:8px;padding:4px 9px;cursor:pointer;font:inherit;font-size:12px}
+.shotbtn:hover{background:var(--accent);color:var(--surface)}
+.shotbtn:disabled{opacity:.5;cursor:wait}
+.shot-ov{position:fixed;inset:0;z-index:50;background:rgba(15,18,24,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.shot-box{background:var(--surface);color:var(--ink);border-radius:14px;max-width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.shot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.shot-acts{display:flex;flex-wrap:wrap;gap:8px}
+.shot-img{overflow:auto;padding:12px;background:var(--sunk)}
+.shot-img img{display:block;width:100%;height:auto;border-radius:6px}
+.shot-hint{font-size:12px;color:var(--muted);padding:8px 16px 12px}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-inline-start:4px;border-radius:9px;background:var(--warn);color:var(--surface);font-size:11px;line-height:18px;text-align:center}
+.tp-box{width:min(920px,100%)}
+.tp-body{overflow:auto;padding:12px 16px 16px}
+.tp-tbl{min-width:640px}
+.tp-tbl td{padding:4px 6px}
+.tp-in{width:100%;min-width:90px}
+.tp-in[dir=ltr]{text-align:end}
+select.tp-in{min-width:135px}
+.tp-tbl tr.arm td{background:var(--crit-soft)}
+.tp-empty{text-align:center;color:var(--muted);padding:18px!important}
+.tp-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0;font-size:13px;color:var(--muted)}
+.chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.tp-body .btn.primary{margin-top:10px}
+.rp-h{font-size:15px;margin:14px 0 8px}
+.rp-warn{color:var(--warn)}.rp-ok{color:var(--t2)}
+.rp-sub{font-size:12px;margin-top:2px}
+.tp-body td a.btn{text-decoration:none;white-space:nowrap}
+.tp-ta{width:100%;font:inherit;font-size:14px;line-height:1.55;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
+.tp-l{display:block;margin:8px 0}
+.tp-l>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.tp-l .tp-in{border-color:var(--line);background:var(--surface)}
+.tp-pv{white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.55;margin-bottom:8px}
+.tp-pv-s{font-weight:700;margin-bottom:6px}.tp-pv-a{margin-top:8px;color:var(--accent);font-size:13px}
+.tp-k{font-size:12px;color:var(--muted);margin:6px 0 3px}
+.tp-att{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.tp-att .tp-file{margin:6px 0}.tp-chk{display:flex;gap:6px;align-items:center;font-weight:600}
+.tp-foot{margin-top:14px}
+.tp-res{margin-top:8px;font-size:13px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:0 2px 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--ts);border-inline-start:3px solid var(--tc)}
+.chip.toned{background:var(--ts);color:var(--tc);font-weight:600}
+.tbl .hcol{width:34px;padding:0}
+.tbl .hcol .hidebtn{width:34px;height:36px}
+.tbl .dcol{width:104px;white-space:nowrap}
+.tbl .dcol .wk{font-size:11px;color:var(--faint)}
+.tbl td:nth-child(5),.tbl td:nth-child(6){width:140px}
+.tbl td:nth-child(3){min-width:150px}
+.tbl td:nth-child(7){width:150px}
+.tbl td:nth-child(8){width:16%;min-width:110px}
+.remcol{font-size:13px;white-space:nowrap}
+.rem-m{font-size:11px;margin-top:2px}
+#hid{border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-decoration:none;background:var(--surface);color:var(--ink)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;color:inherit;display:block}
+.rembtn{display:inline-block;border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:8px;padding:4px 9px;font-size:12px;text-decoration:none}
+.rembtn:hover{background:var(--accent);color:var(--surface)}
+.rembtn.done{border-color:var(--line);color:var(--t2);background:transparent}
+.tbl .pcol{width:130px;white-space:nowrap;font-size:13px;color:var(--muted);text-align:end}
+.namebtn{border:0;background:none;padding:0;text-align:start;font-weight:600;color:var(--ink)}
+.fcol{text-align:center}.fmark{font-weight:700;font-size:14px;cursor:help}.fmark.yes{color:var(--t2,#2e7d32)}.fmark.no{color:#c62828}
+.fdot{margin-inline-start:7px;font-size:13px;line-height:1;cursor:help}
+.fdot.yes{color:var(--t2)}.fdot.part{color:var(--warn)}.fdot.no{color:var(--faint,var(--muted));opacity:.7}
+.namebtn:hover{color:var(--accent);text-decoration:underline}
+.cell{width:100%;min-width:0;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 7px}
+.cell:hover{border-color:var(--line)}
+.cell:focus{background:var(--surface);border-color:var(--accent);outline:none}
+.cell::placeholder{color:var(--faint)}
+.muted{color:var(--faint)}
+.tblnote{font-size:13px;color:var(--warn);margin-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.row{display:grid;grid-template-columns:78px 1fr auto;gap:14px;align-items:center;width:100%;text-align:start;background:none;border:0;padding:12px 14px}
+.row:hover{background:var(--sunk)}
+.date{text-align:center;line-height:1.1}
+.date .d{font-family:var(--f-display);font-size:26px;font-weight:700}
+.date .w{font-size:12px;color:var(--muted)}
+.ident{min-width:0}
+.ident .name{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.ident .title{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.loc{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chip.tech{background:var(--tc-soft);color:var(--tc)}
+.chip.miss{background:var(--warn-soft);color:var(--warn)}
+.chip.crit{background:var(--crit-soft);color:var(--crit)}
+.chip.ok{background:var(--gn-soft);color:var(--gn)}
+.side{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.when{font-size:13px;font-weight:600;white-space:nowrap}
+.when.today{color:var(--crit)}
+.meter{display:flex;gap:2px}
+.meter i{width:9px;height:6px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--gn)}
+.caret{transition:transform .15s;color:var(--faint)}
+.show[data-open] .caret{transform:rotate(180deg)}
+
+.detail{border-top:1px solid var(--line);padding:0 14px 16px}
+.assign{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin:12px 0 2px;padding:12px;background:var(--accent-soft);border-radius:8px}
+.assign label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--accent);min-width:0;flex:1 1 150px;max-width:240px}
+.assign input{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:0}
+.assign input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.assign .src{font-size:12px;color:var(--muted);align-self:center}
+.assign.ro{align-items:center}
+.as-item{display:flex;flex-direction:column;gap:2px;min-width:110px}
+.as-item.wide{flex:1 1 220px}
+.as-k{font-size:12px;font-weight:600;color:var(--accent)}
+.as-v{font-size:14px;overflow-wrap:anywhere}
+.tbl tr.flash td{animation:flash 1.6s ease-out}
+@keyframes flash{from{background:var(--accent-soft)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.tbl tr.flash td{animation:none;background:var(--accent-soft)}}
+.assign-note{margin:12px 0 2px;font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:4px;padding-top:10px;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:7px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button[data-k="mk"][aria-selected="true"]{color:var(--mk);border-color:var(--mk);background:var(--mk-soft)}
+.tabs button[data-k="tc"][aria-selected="true"]{color:var(--tc);border-color:var(--tc);background:var(--tc-soft)}
+.tabs button[data-k="gn"][aria-selected="true"]{color:var(--gn);border-color:var(--gn);background:var(--gn-soft)}
+.pane{padding-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.f{min-width:0}
+.f.wide{grid-column:1/-1}
+.f .k{font-size:12px;color:var(--muted);letter-spacing:.02em;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.f .v{overflow-wrap:anywhere;white-space:pre-wrap}
+.f .v.empty{color:var(--faint);font-style:italic}
+.f .v.txt{background:var(--sunk);border-radius:8px;padding:10px 12px;max-height:180px;overflow:auto;font-size:14px}
+.f .v.txt[dir="ltr"]{text-align:left}
+.sep{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:4px}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:3px 9px;background:var(--surface);overflow-wrap:anywhere}
+.links a:hover{border-color:var(--accent)}
+.copy{border:0;background:none;color:var(--accent);font-size:12px;padding:0}
+.big{font-family:var(--f-display);font-size:18px;font-weight:500}
+.nofm{grid-column:1/-1;background:var(--sunk);border-radius:8px;padding:12px 14px;color:var(--muted);font-size:14px}
+.state{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center;color:var(--muted)}
+.state h3{color:var(--ink);font-size:17px;margin-bottom:6px}
+.state .btn{margin-top:12px}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:8px}
+.notice.ok{background:var(--accent-soft);color:var(--accent)}
+.sch-note{color:var(--muted);font-size:13px;margin:0 2px 8px}
+.tbl.sch{}.tbl.sch td{width:auto!important;min-width:0!important;padding:8px 10px}
+.tbl.sch td:nth-child(2){font-weight:600}
+.sch-meta{font-family:var(--f-body,inherit);font-weight:400;font-size:13px;color:var(--muted)}
+.sch-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sch-st{font-family:var(--f-body,inherit);font-weight:400;font-size:12px;color:var(--muted)}.sch-st.on{color:var(--t2);font-weight:600}
+.shotbtn.pri{background:var(--accent);color:var(--surface)}
+.sch-opts{display:flex;flex-wrap:wrap;gap:6px}
+.sch-chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;background:var(--surface)}
+.sch-chip.y{background:var(--t2s);color:var(--t2);border-color:var(--t2s)}.sch-chip.m{background:var(--t4s);color:var(--t4);border-color:var(--t4s)}
+.sch-chip.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.sch-chip.busy{opacity:.5}
+.tbl.sch td.need{background:var(--warn-soft)!important}
+.tbl.sch tr.sch-panel td{background:var(--surface);padding:12px 14px}
+.wa-title{font-size:13px;color:var(--muted);margin-bottom:8px}
+.wa-row{display:flex;flex-wrap:wrap;gap:8px}
+.wa-btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:7px 14px;background:#25D366;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.wa-btn.done{background:var(--sunk);color:var(--muted)}
+.wa-btn.off{background:var(--sunk);color:var(--faint);font-weight:400}
+.sch-mh{flex-wrap:wrap;align-items:center}
+.sch-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sch-name{font-size:16px}
+.sch-steps{display:flex;gap:4px;list-style:none;margin:0;padding:0;font-family:var(--f-body,inherit);font-weight:400}
+.sch-steps li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 12px;border-radius:999px;background:var(--surface);color:var(--faint);font-size:12px;border:1px solid var(--line)}
+.sch-steps li b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sunk);color:var(--muted);font-size:11px}
+.sch-steps li small{display:block;font-size:11px;opacity:.85}
+.sch-steps li.done{color:var(--t2)}.sch-steps li.done b{background:var(--t2s);color:var(--t2)}
+.sch-steps li.cur{color:var(--surface);background:var(--accent);border-color:var(--accent);font-weight:600}.sch-steps li.cur b{background:var(--surface);color:var(--accent)}
+.tbl tr.drow>td{padding:0 0 10px;background:var(--sunk)}
+.tbl tr.drow .show{border:0;border-radius:0;margin:0;background:var(--surface)}
+.namebtn .caret{display:inline-block;font-size:11px;color:var(--faint);transition:transform .15s}
+.namebtn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.calwrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-wd{background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:8px;text-align:center}
+.cal-d{min-height:104px;border-inline-start:1px solid var(--line);border-top:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-d:nth-child(7n+1){border-inline-start:0}
+.cal-d.we{background:var(--wk)}.cal-d.out{background:var(--sunk)}
+.cal-d.today{background:var(--today)}
+.cal-n{font-size:12px;color:var(--muted);font-weight:600}
+.cal-d.today .cal-n{color:var(--accent)}
+.cal-e{display:flex;flex-direction:column;align-items:stretch;text-align:start;border:0;border-inline-start:3px solid var(--tc,var(--accent));background:var(--ts,var(--accent-soft));border-radius:6px;padding:4px 6px;cursor:pointer;font:inherit;min-width:0}
+.cal-t{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-s.miss{color:var(--warn)}
+@media (max-width:700px){.cal-d{min-height:70px}.cal-s{display:none}.cal-t{font-size:11px}}
+.maintabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 12px}
+.maintabs button{border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.maintabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.vsw button{display:inline-grid;place-items:center;padding:6px 10px}
+.vsw[hidden]{display:none}
+.cell-ta{resize:none;overflow:hidden;line-height:1.4;white-space:pre-wrap;display:block;min-height:30px}
+.tbl:not(.sch):not(.tp-tbl) td:nth-child(6),.tbl:not(.sch):not(.tp-tbl) td:nth-child(7){min-width:110px}
+.tbl:not(.sch):not(.tp-tbl) td:nth-child(9){min-width:190px}
+.doors{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:11px;color:var(--faint)}
+.doors .cell{width:62px;padding:2px 4px;font-size:13px;direction:ltr;text-align:center}
+.pin-ov{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:100}
+.pin-box{display:flex;flex-direction:column;gap:12px;width:min(300px,86vw);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;text-align:center}
+.pin-in{font:inherit;font-size:22px;text-align:center;letter-spacing:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.pin-box .btn{justify-content:center}
+.pin-msg{color:var(--warn);font-size:13px;min-height:1em}
+.sign-ok{color:var(--t2);font-weight:600;white-space:nowrap}.sign-no{color:var(--warn);white-space:nowrap}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.doc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.doc.open .doc-head{margin-bottom:12px}
+.doc-toggle{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:17px}
+.doc-toggle .caret{color:var(--faint);transition:transform .15s}.doc-toggle[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.doc-head .doc-share{margin-top:0}
+.doc-note.ok{color:var(--accent);background:var(--accent-soft);margin-bottom:8px}
+.doc h2{margin:0;font-size:20px}.doc h3{margin:0 0 4px}
+.doc-sub{color:var(--muted);font-size:13px}
+.doc-body ul{margin:10px 0;padding-inline-start:20px;display:grid;gap:6px}
+.doc-share{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.wa{background:#25D366;border-color:#25D366;color:#fff;text-decoration:none}
+.doc-share a.btn{text-decoration:none;color:inherit}.doc-share a.btn.wa{color:#fff}
+.doc-l{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.doc-in{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.doc-ta{line-height:1.6;resize:vertical}
+.doc-note{font-size:13px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px}
+.doc-frame{width:100%;min-height:400px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+.bar[hidden]{display:none}
+.sch-empty{color:var(--faint);font-size:13px}
+.sch-legend{color:var(--muted);font-size:12px;margin-top:8px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:8px;font-size:13px}
+
+@media (max-width:760px){
+  .summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tile .val{font-size:22px}
+  .tile.next{grid-column:1/-1}
+  .pane{grid-template-columns:minmax(0,1fr)}
+  .search{width:100%}
+  .tools{width:100%}
+}
+@media (max-width:480px){
+  .row{grid-template-columns:70px 1fr;gap:10px}
+  .side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+}
+@media (prefers-reduced-motion:reduce){.caret{transition:none}}
+/* ===== מסכים צרים: כל שורה בטבלה הופכת לכרטיס קטן, בלי גלילה לרוחב ===== */
+.tblwrap{overflow-x:visible}
+@media (max-width:1100px){
+  .tbl.main thead,.tbl.sch thead{display:none}
+  .tbl.main tbody,.tbl.sch tbody{display:block}
+  .tbl.main tr,.tbl.sch tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .tbl.main tr.mrow,.tbl.sch tr.mrow,.tbl.main tr.drow,.tbl.sch tr.sch-panel{display:block;padding:0}
+  .tbl.main td,.tbl.sch td{display:block;border:0!important;padding:2px 0!important;width:auto!important;min-width:0!important;background:none}
+  .tbl.main tr.mrow td,.tbl.sch tr.mrow td{padding:9px 12px!important;background:var(--accent-soft);border-bottom:2px solid var(--accent)!important}
+  .tbl.main td[data-label]::before,.tbl.sch td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;color:var(--faint);margin-bottom:1px}
+  .tbl.main td.dcol::before,.tbl.main td.ncol::before,.tbl.sch td.dcol::before,.tbl.sch td:nth-child(2)::before{display:none!important}
+  .tbl.main td.hcol{position:absolute}
+  .tbl.main tr{position:relative}
+  .tbl.main td.dcol{grid-column:1/-1;display:flex!important;gap:8px;align-items:baseline}
+  .tbl.main td.ncol{grid-column:1/-1;font-size:15px}
+  .tbl.main td.remcol,.tbl.main td:nth-child(9){grid-column:1/-1}
+  .tbl.sch td.dcol{grid-column:1/-1;display:flex!important;gap:8px;align-items:baseline}
+  .tbl.sch td:nth-child(2){grid-column:1/-1;font-size:15px}
+  .tbl.sch td:nth-child(5){grid-column:1/-1}
+  .tbl.main tr:not(.mrow):not(.drow) td,.tbl.sch tr:not(.mrow):not(.sch-panel) td{background:transparent!important}
+  .tbl.main tr.wknd,.tbl.sch tr.wknd{background:var(--wk)}
+  .tbl.main tr.today{background:var(--today)}
+  .tbl.main td.hcol{inset-inline-start:auto;left:8px;top:8px;margin:0}
+  .tbl.main td.need .cell,.tbl.sch td.need .cell{background:var(--warn-soft)}
+  .sch-mh{flex-direction:column;align-items:stretch}.sch-side{justify-content:flex-start}
+  .sch-steps{flex-wrap:wrap}
+  .tbl.sch td.opt-none{display:none}
+}
+@media (max-width:560px){
+  .sch-steps li{padding:3px 8px;font-size:11px}.sch-steps li small{display:none}
+  .maintabs button{padding:9px 10px;font-size:15px}
+  .bar{flex-wrap:wrap;gap:8px}
+  .cal-wd{font-size:10px;padding:6px 2px}
+  .cal-d{min-height:56px;padding:2px}
+  .cal-e{padding:2px 3px}
+}
+
+
+/* ===== עיצוב משותף: הרחם · מרכז מידע ===== */
+:root:root:root:not(#z){
+  --bg:#1A1519;--surface:#241C22;--sunk:#2E242B;--line:#5A4A52;
+  --ink:#FFFAE1;--muted:#C9BFA6;--faint:#9A8E86;
+  --accent:#FF7EF1;--accent-soft:#3A2733;--red:#FF2B0E;
+  --mk:#FF7EF1;--mk-soft:#3A2733;--tc:#8FE0B0;--tc-soft:#1F3328;--gn:#8FE0B0;--gn-soft:#1F3328;
+  --warn:#FFC857;--warn-soft:#3B2E17;--crit:#FF5A45;--crit-soft:#42201C;
+  --t1:#9DB8FF;--t1s:#22283E;--t2:#8FE0B0;--t2s:#1F3328;--t3:#D7A6FF;--t3s:#30223F;--t4:#FFC857;--t4s:#3B2E17;--t5:#FF7EF1;--t5s:#3A2238;--t6:#7FE0E0;--t6s:#183535;--t7:#E0CC8A;--t7s:#332D19;--t8:#B0B4FF;--t8s:#262A4D;
+  --wk:#211A20;--today:#3A2E1A;
+  --f-display:"Secular One","Rubik",sans-serif;--f-body:"Rubik",Arial,sans-serif;--r:14px;
+  --eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF7EF1'/%3E%3Cstop offset='1' stop-color='%23FF2B0E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='%23FFFAE1' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M14 100 Q100 22 186 100 Q100 178 14 100Z'/%3E%3Cpath d='M100 18v-14M58 30l-8-12M142 30l8-12M28 56l-12-8M172 56l12-8'/%3E%3C/g%3E%3Ccircle cx='100' cy='100' r='36' fill='url(%23g)'/%3E%3Ccircle cx='100' cy='100' r='13' fill='%231A1519'/%3E%3Ccircle cx='88' cy='88' r='6' fill='%23FFFAE1'/%3E%3C/svg%3E");
+  color-scheme:dark}
+html,body{background:#1A1519;margin:0}
+::selection{background:#FF7EF1;color:#1A1519}
+.brand{position:relative;overflow:hidden;background:linear-gradient(120deg,#FF2B0E 0%,#FF7EF1 100%);color:#1A1519;border-bottom:2px solid #FFFAE1;padding:14px 20px 0;padding-inline-start:96px;min-height:92px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px}
+.brand::before{content:"";position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:68px;height:68px;background:var(--eye) center/contain no-repeat;filter:drop-shadow(3px 3px 0 #1A1519)}
+.brand h1{margin:0 0 12px;font-family:'Karantina','Secular One',sans-serif;font-weight:700;font-size:46px;line-height:.85;letter-spacing:.5px;flex:1;color:#1A1519}
+.brand h1 small{display:block;font-family:'Rubik',sans-serif;font-size:13px;font-weight:500;letter-spacing:2px;opacity:.85;margin-bottom:4px}
+.brand nav{display:flex;gap:4px;align-self:flex-end;flex-wrap:wrap}
+.brand nav a{color:#1A1519;text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border:2px solid #1A1519;border-bottom:0;border-radius:12px 12px 0 0;background:rgba(255,250,225,.35);white-space:nowrap}
+.brand nav a.on{background:#1A1519;color:#FFFAE1}
+@media (max-width:700px){.brand{padding-inline-start:78px}.brand::before{width:54px;height:54px}.brand h1{font-size:36px}.brand nav a{padding:8px 10px;font-size:13px}}
+.top{align-items:center;margin-bottom:14px}
+.top .sub{color:var(--muted)}
+h1,h2,h3{font-family:var(--f-display);font-weight:400}
+.btn{border:2px solid #FFFAE1;border-radius:12px;background:#FFFAE1;color:#1A1519;font-weight:700;box-shadow:3px 3px 0 #FF2B0E;transition:transform .08s}
+.btn:hover{border-color:#FFFAE1}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #FF2B0E}
+.btn.primary{background:#FF2B0E;border-color:#FF2B0E;color:#FFFAE1;box-shadow:3px 3px 0 #FFFAE1}
+.btn.wa{box-shadow:3px 3px 0 #FF2B0E}
+.search,input,select,textarea{border:2px solid var(--line)!important;border-radius:10px;background:#1A1519;color:#FFFAE1}
+.search:focus,input:focus,select:focus,textarea:focus{outline:none;border-color:#FF7EF1!important}
+.tile,.show,.tblwrap,.doc,.shot-box{border-width:2px}
+.tile{border-radius:14px}
+.tile.next{background:linear-gradient(120deg,#FF2B0E 0%,#FF7EF1 100%);color:#1A1519;border-color:#FFFAE1;box-shadow:4px 4px 0 #FFFAE1}
+.tile .val{font-family:'Karantina','Secular One',sans-serif;font-size:38px;line-height:1}
+.tile.next .val{font-family:'Secular One',sans-serif;font-size:22px}
+.maintabs{border-bottom:2px solid var(--line)}
+.maintabs button{font-family:'Secular One','Rubik',sans-serif;font-weight:400}
+.maintabs button[aria-selected="true"]{color:#FFFAE1;border-bottom-color:#FF7EF1}
+.seg{background:var(--sunk);border:2px solid var(--line);border-radius:12px}
+.seg button[aria-pressed="true"]{background:#FFFAE1;color:#1A1519;box-shadow:none}
+.tbl th{background:#2E242B!important;color:#C9BFA6!important;border-bottom:2px solid var(--line)}
+.tbl .mrow td{font-family:'Karantina','Secular One',sans-serif;font-size:26px;font-weight:700;line-height:1;color:#FF7EF1;background:#241C22;border-bottom:2px solid #FF7EF1}
+.month{font-family:'Karantina','Secular One',sans-serif;font-size:26px;color:#FF7EF1}
+.shot-box{border:2px solid #FFFAE1;border-radius:18px;box-shadow:7px 7px 0 #FF2B0E}
+.shot-ov{background:rgba(10,6,9,.75)}
+a{color:#FF7EF1}
+</style>
+
+<header class="brand" dir="rtl" lang="he">
+  <h1><small>מועדון הופעות · מצפה רמון</small>הרחם · לוח טכני</h1>
+  <nav>
+    <a href="https://script.google.com/macros/s/AKfycbw3CN6jJ7kxu3lX5_LhfdAemysKaTLX-CGy75J1lNJFbhTQvUdJRthogLaqqnV8g9-y/exec" target="_top">📅 לוח אירועים</a>
+    <a href="https://script.google.com/macros/s/AKfycbw3CN6jJ7kxu3lX5_LhfdAemysKaTLX-CGy75J1lNJFbhTQvUdJRthogLaqqnV8g9-y/exec" target="_top">📣 שיווק</a>
+    <a class="on" href="#">🔧 לוח טכני</a>
+  </nav>
+</header>
+<div class="wrap" dir="rtl" lang="he">
+  <div class="top">
+    <div class="sub" id="sub">מתחבר לגיליון…</div>
+    <div class="tools">
+      <input id="q" class="search" type="search" placeholder="חיפוש אמן, מיקום, טכנאי…" aria-label="חיפוש">
+      <button id="btn-msg" class="btn" type="button">הודעות</button>
+      <button id="btn-techs" class="btn" type="button">ניהול טכנאים</button>
+      <button id="refresh" class="btn" type="button">↻ רענון</button>
+    </div>
+  </div>
+
+  <section class="summary" id="summary" aria-label="סיכום"></section>
+
+  <div id="notice"></div>
+
+  <nav class="maintabs" role="tablist" aria-label="לשוניות">
+    <button type="button" id="t-loz" role="tab" aria-selected="true">לו״ז</button>
+    <button type="button" id="t-sched" role="tab" aria-selected="false">סידור טכנאים</button>
+    <button type="button" id="t-docs" role="tab" aria-selected="false">מסמכים</button>
+  </nav>
+
+  <div class="bar" id="bar">
+    <div class="seg" role="group" aria-label="תצוגה">
+      <button type="button" id="v-up" aria-pressed="true">הופעות קרובות</button>
+      <button type="button" id="v-past" aria-pressed="false">הופעות שעברו</button>
+    </div>
+    <div class="bar-end">
+      <button type="button" id="hid" class="linkbtn" hidden></button>
+      <span class="count num" id="count"></span>
+      <div class="seg vsw" id="vsw" role="group" aria-label="תצוגה">
+        <button type="button" id="l-table" aria-pressed="true" title="תצוגת טבלה" aria-label="תצוגת טבלה"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <button type="button" id="l-cal" aria-pressed="false" title="תצוגת לוח שנה" aria-label="תצוגת לוח שנה"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <main id="list">
+    <div class="state"><h3>טוען את הסידור ואת טופס האמנים</h3>התאריכים נמשכים מלשוניות החודשים, והחומרים מלשונית "טופס אמנים".</div>
+  </main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* חיבור לשרת בגוגל דרך fetch, בלי עוגיות של גוגל: עוקף את באג ריבוי החשבונות */
+(function(){const URL_="https://script.google.com/macros/s/AKfycbxWafiqn6GU7zlaD1XlZFdUVW6o6nm7g040CXZsed3jW6hf1T8e-W1GkExelM6fvg7x/exec";
+function call(m,a,ok,bad){fetch(URL_,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:a[0],fn:a[1],args:a[2]||[]})})
+ .then(r=>r.json()).then(j=>{if(j.ok)ok&&ok(j.v);else bad&&bad(new Error(j.error));}).catch(e=>bad&&bad(new Error("אין חיבור לשרת. נסו שוב.")));}
+function runner(){let ok,bad;const p=new Proxy({},{get:(_,k)=>k==="withSuccessHandler"?(f=>(ok=f,p)):k==="withFailureHandler"?(f=>(bad=f,p)):k==="withUserObject"?(()=>p):((...a)=>call(k,a,ok,bad))});return p;}
+window.google={script:{get run(){return runner();},host:{close(){}}}};})();
+</script>
+<script>
+(() => {
+  const SERVER = "Google Sheets";
+  const SHEET = "11NWRg-I2XuRv8ELMu7QKuICmU1RYmWOqL-UN_w1twho";
+  const FORM_TAB = "טופס אמנים";
+  const PROGRAM_SHEET = "1zvGa2lrQ42a9Ri3T0of36z39RPUlv_HhK6G7UW2dE80";
+  const PROGRAM_TAB = "אירועים By Deshbo", PROGRAM_START_YEAR = 2026;
+  const FULL_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+  const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספט","אוקטובר","נובמבר","דצמבר"];
+  const AUTHZ = ["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest","selection_required"];
+  const TRANSIENT = ["server_unavailable","upstream_error","rate_limited"];
+
+  // Artist-form columns are matched by header text, so reordered or added questions keep working.
+  const FIELDS = [
+    ["ts", h => h.includes("חותמת זמן")],
+    ["email", h => h.includes("אימייל") || h.toLowerCase().includes("email")],
+    ["artist", h => h.includes("שם אמנ") || h.includes("שם הלהקה") || (h.startsWith("שם") && h.includes("קשר"))],
+    ["showName", h => h.includes("שם ההופעה")],
+    ["date", h => h.includes("תאריך")],
+    ["genre", h => h.includes("ז'אנר") || h.includes("ז׳אנר") || h.includes("זאנר")],
+    ["seating", h => h.includes("סוג המופע")],
+    ["tech", h => h.includes("מפרט טכני")],
+    ["textHe", h => h.includes("טקסט בעברית")],
+    ["images", h => h.includes("תמונה")],
+    ["media", h => h.includes("לינק לסרטון") || h.includes("שמע")],
+    ["social", h => h.includes("רשתות חברתיות")],
+    ["textEn", h => h.includes("טקסט באנגלית")],
+    ["fb", h => h.includes("בפייסבוק")],
+    ["ig", h => h.includes("באינסטגרם")],
+    ["price", h => h.includes("עלות כרטיס") || h.includes("מחיר")],
+    ["musicians", h => h.includes("נגנים")],
+    ["contact", h => h.includes("איש קשר")],
+    ["phone", h => h.includes("טלפון")],
+    ["video", h => h.includes("וידאו")],
+  ];
+
+  const LOC_TONE = { "הרחם": 1, "חצר": 2, "מיני קלאב": 3, "הברך": 4, "עמדת מדרגות": 5, "כל המתחם": 6 };
+  function toneVars(n) { return "--tc:var(--t" + n + ");--ts:var(--t" + n + "s)"; }
+  function locTone(loc) { const k = clean(loc); if (!k) return null; if (LOC_TONE[k]) return LOC_TONE[k]; let x = 0; for (const ch of k) x = (x * 31 + ch.codePointAt(0)) >>> 0; return 1 + (x % 8); }
+  function techTone(t) { const k = clean(t).replace(/[׳']/g, ""); if (!k) return null; let x = 7; for (const ch of k) x = (x * 33 + ch.codePointAt(0)) >>> 0; return 1 + (x % 8); }
+  const LOCATIONS = ["הרחם", "חצר", "מיני קלאב", "הברך", "עמדת מדרגות", "כל המתחם"];
+  const dateKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function hashStr(s) { let h = 5381; for (const ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
+  const state = { layout: "table", showHidden: false, assign: new Map(), dbMode: "loading", dirty: false, prog: null, progErr: null, sched: null, forms: null, extras: [], schedErr: null, formErr: null, view: "upcoming", q: "", open: new Set(), tab: {}, updatedAt: null, loading: false, techs: new Map(), mail: {}, built: null, tpl: null, att: null, venue: { name: "הרחם", contacts: "" } };
+  const $ = id => document.getElementById(id);
+
+  // ---------- helpers ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  const clean = v => String(v ?? "").trim();
+  const filled = v => { const s = clean(v); return s && !/^[.\-–_]+$/.test(s) && s !== "אין"; };
+  function urls(text) {
+    const out = [];
+    for (const m of clean(text).matchAll(/https:\/\/[^\s,;|"'<>]+/g)) {
+      const u = m[0].replace(/[.)\],:]+$/, "");
+      if (!out.includes(u)) out.push(u);
+    }
+    return out;
+  }
+  function phones(text) {
+    const out = [];
+    for (const m of clean(text).matchAll(/(?:\+972[\s-]?|0)(?:[\s-]?\d){8,9}/g)) {
+      const d = m[0].replace(/[^\d+]/g, "");
+      if (d.length >= 9 && !out.includes(d)) out.push(d);
+    }
+    return out;
+  }
+  const fmtPhone = p => /^05\d{8}$/.test(p) ? p.slice(0,3) + "-" + p.slice(3) : p;
+  function parseDate(s) {
+    const m = clean(s).match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);
+    if (!m) return null;
+    let y = +m[3]; if (y < 100) y += 2000;
+    const d = new Date(y, +m[2] - 1, +m[1]);
+    return isNaN(d) || d.getMonth() !== +m[2] - 1 ? null : d;
+  }
+  const today = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+  const dayDiff = d => Math.round((d - today()) / 86400000);
+  const sameDay = (a, b) => a && b && a.getTime() === b.getTime();
+  const fWeek = new Intl.DateTimeFormat("he-IL", { weekday: "short" });
+  const fMonth = new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" });
+  const dmy = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+  const fFull = { format: d => fWeek.format(d) + " " + dmy(d) };
+  const fShort = dmy;
+  function whenLabel(n) {
+    if (n === 0) return "היום";
+    if (n === 1) return "מחר";
+    if (n === -1) return "אתמול";
+    return n > 0 ? `בעוד ${n} ימים` : `לפני ${-n} ימים`;
+  }
+  function linkLabel(u, i, kind) {
+    let host = ""; try { host = new URL(u).hostname.replace(/^www\./, ""); } catch {}
+    if (kind === "images") return `תמונה ${i + 1}` + (i === 0 ? " (לרוחב)" : i === 1 ? " (לאורך)" : "");
+    if (host.includes("instagram")) { const m = u.match(/instagram\.com\/([^/?#]+)/); return m && !["reel","p","share"].includes(m[1]) ? "Instagram @" + m[1] : "Instagram"; }
+    if (host.includes("facebook")) return "Facebook";
+    if (host.includes("youtu")) return "YouTube";
+    if (host.includes("spotify")) return "Spotify";
+    if (host.includes("drive.google") || host.includes("docs.google")) return kind === "tech" ? "מפרט טכני (Drive)" : kind === "video" ? "וידאו (Drive)" : "Drive";
+    if (host.includes("dropbox")) return "Dropbox";
+    return host || "קישור";
+  }
+
+  // ---------- name matching between the schedule and the form ----------
+  const STOP = new Set(["להקת","להקה","הרכב","מופע","הופעה","הופעת","סולו","דואו","טריו","עם","של","the","and","band","show","live","פיצר","דאבל","השקת","השקה","אלבום","ערב","הרצאה"]);
+  const norm = s => clean(s).toLowerCase().replace(/[׳'"״`.,:;\/|+\-–_()!?*&#@]/g, " ").replace(/\s+/g, " ").trim();
+  const tokens = s => norm(s).split(" ").filter(t => t.length >= 2 && !STOP.has(t));
+  function score(name, f) {
+    const a = tokens(name); if (!a.length) return 0;
+    const bStr = norm(f.artist + " " + f.showName), b = bStr.split(" ");
+    let s = 0;
+    for (const t of a) if (b.some(x => x === t || (t.length >= 3 && x.length >= 3 && (x.startsWith(t) || t.startsWith(x))))) s++;
+    if (norm(name).length >= 4 && bStr.includes(norm(name))) s += 2;
+    return s;
+  }
+
+  // ---------- connector calls ----------
+  let mcp = null;
+  // Calls a function in Code.gs; failures reject as tool_error with the server's message.
+  const gas = (fn, ...args) => new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve)
+      .withFailureHandler(err => {
+        const m = String((err && err.message) || err || "");
+        if (/PIN/.test(m)) { try { localStorage.removeItem("dashPin"); } catch {} askPin(/LOCKED/.test(m) ? "יותר מדי ניסיונות. נסה שוב בעוד 15 דקות." : "הקוד לא נכון"); }
+        reject({ code: "tool_error", message: m });
+      }).api(PIN, fn, args);
+  });
+  const call = (tool, input, fresh) => mcp.callTool(SERVER, tool, input, { cache: { staleTime: 60000, gcTime: 600000, refresh: !!fresh } });
+  function pay(res) { let p = res && res.payload; if (typeof p === "string") { try { p = JSON.parse(p); } catch {} } return p; }
+  const sheetsOf = p => p && (p.sheets || (p.content && p.content.sheets) || (p.spreadsheet && p.spreadsheet.sheets)) || null;
+  const quoteTab = t => "'" + t.replace(/'/g, "''") + "'";
+
+  async function loadSchedule(fresh) {
+    const meta = sheetsOf(pay(await call("get_spreadsheet", { spreadsheetId: SHEET, fields: ["sheets.properties.title"] }, fresh)));
+    if (!meta) throw { code: "shape" };
+    const titles = meta.map(s => s.properties && s.properties.title).filter(t => t && t !== FORM_TAB && MONTHS.some(m => t.includes(m)));
+    if (!titles.length) return [];
+    const data = sheetsOf(pay(await call("get_spreadsheet", {
+      spreadsheetId: SHEET,
+      ranges: titles.map(t => quoteTab(t) + "!A1:P250"),
+      fields: ["sheets.properties.title", "sheets.data.rowData.values.formattedValue"],
+    }, fresh)));
+    if (!data) throw { code: "shape" };
+    const out = [], seen = new Set();
+    for (const s of data) {
+      const rows = ((s.data && s.data[0] && s.data[0].rowData) || []).map(r => (r.values || []).map(c => clean(c && c.formattedValue)));
+      for (const ev of parseTab(s.properties ? s.properties.title : "", rows)) {
+        const k = ev.d.getTime() + "|" + norm(ev.name);
+        if (!seen.has(k)) { seen.add(k); out.push(ev); }
+      }
+    }
+    return out;
+  }
+
+  function parseTab(title, rows) {
+    const hi = rows.findIndex(r => r.some(c => c.includes("אמנ") || c.includes("להקה")));
+    if (hi < 0) return [];
+    const H = rows[hi];
+    const find = test => H.findIndex(c => c && test(c));
+    const col = {
+      name: find(c => c.includes("אמנ") || c.includes("להקה")),
+      date: find(c => c.includes("תאריך")),
+      loc: find(c => c.includes("מיקום")),
+      alt: find(c => c.startsWith("סוג")),
+      tech: find(c => c.includes("טכנאי") || c.includes("סאונד")),
+      trainee: find(c => c.includes("התלמדות")),
+      entry: find(c => c.includes("כניסת")),
+      start: find(c => c.includes("התחלת")),
+      phone: find(c => c.includes("טלפון")),
+      spec: find(c => c.includes("מפרט")),
+    };
+    if (col.date < 0) col.date = 0;
+    const noteCols = H.map((c, i) => c.includes("הערות") ? i : -1).filter(i => i >= 0);
+    const out = [];
+    for (const r of rows.slice(hi + 1)) {
+      const g = i => i >= 0 ? clean(r[i]) : "";
+      const d = parseDate(g(col.date)), name = g(col.name);
+      if (!d || !name) continue;
+      out.push({ d, name, loc: g(col.loc) || g(col.alt), tech: g(col.tech), trainee: g(col.trainee), entry: g(col.entry), start: g(col.start),
+        phone: g(col.phone), spec: g(col.spec), notes: noteCols.map(g).filter(Boolean).join(" · "), tab: title });
+    }
+    return out;
+  }
+
+  // "תוכניה 2026": a calendar grid — a month title row, a weekday row, then pairs of (day numbers, events) rows.
+  async function loadProgram(fresh) {
+    const p = { values: await gas("getTab", PROGRAM_SHEET, PROGRAM_TAB) };
+    if (!p || !Array.isArray(p.values)) throw { code: "shape" };
+    return parseProgram(p.values);
+  }
+  const DAY_RE = /^\d{1,2}(\.\d{1,2})?$/;
+  const isDayRow = cells => cells.some(c => DAY_RE.test(c)) && cells.every(c => !c || DAY_RE.test(c));
+  // Events tab "אירועים By Deshbo": A id, B date (yyyy-mm-dd), C name, D status, E location, F technician, G notes, I type, J needs technician?
+  // Only rows with D = "מאושר" and J = "כן", from today onward, are shown.
+  function parseProgram(values) {
+    const out = [], seen = new Set(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    for (let i = 1; i < values.length; i++) {
+      const r = (values[i] || []).map(c => clean(c));
+      if (r[3] !== "מאושר" || r[9] !== "כן" || !r[2]) continue;
+      const m = r[1].match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      let d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : parseDate(r[1]);
+      if (!d || isNaN(d) || (m && d.getMonth() !== +m[2] - 1) || d < t0) continue;
+      const k = r[0] || (r[1] + "|" + r[2]);
+      if (seen.has(k)) continue; seen.add(k);
+      out.push({ d, name: r[2], links: [], sid: r[0], loc: r[4] || "", tech: r[5] || "", notes: /^יובא מלוח התוכניה$/.test(r[6]) ? "" : (r[6] || ""), type: r[8] || "" });
+    }
+    return out;
+  }
+  function applyAssign(e, a) {
+    e.assigned = a;
+    // technician lives in the sheet (column F); location and notes entered in the dashboard override the sheet only when filled
+    if (typeof a.tech === "string" && !e.sid) e.tech = a.tech;
+    if (typeof a.loc === "string" && a.loc) { e.loc = a.loc; e.locGuessed = false; }
+    if (typeof a.notes === "string" && a.notes) e.notes = a.notes;
+    if (typeof a.doors === "string") e.doors = a.doors;
+    e.hidden = !!a.hidden;
+  }
+  function knownTechs() {
+    const s = new Set();
+    (state.sched || []).forEach(x => x.tech && s.add(x.tech.replace(/\s+/g, " ").trim()));
+    state.assign.forEach(a => a.tech && s.add(a.tech));
+    state.techs.forEach(t => { const l = techLabel(t); if (l) s.add(l); });
+    return [...s].sort((a, b) => a.localeCompare(b, "he"));
+  }
+  function knownLocs() {
+    const s = new Set(LOCATIONS);
+    (state.sched || []).forEach(x => x.loc && s.add(x.loc.trim()));
+    state.assign.forEach(a => a.loc && s.add(a.loc));
+    return [...s];
+  }
+
+  // ---------- assignment store ----------
+  let db = null;
+  async function loadAssign() {
+    try {
+      const [o, techs, mail] = await Promise.all([gas("getAssignments"), gas("getTechs").catch(() => null), gas("getMailLog").catch(() => null)]);
+      const m = new Map();
+      for (const k in o) if (o[k]) m.set(k, { ...o[k], id: k });
+      state.assign = m; state.dbMode = "ok"; db = true;
+      if (techs) { const tm = new Map(); for (const k in techs) if (techs[k]) tm.set(k, { ...techs[k], id: k }); state.techs = tm; techPanelRefresh(); }
+      if (mail) state.mail = mail;
+    } catch { if (state.dbMode !== "ok") state.dbMode = "error"; }
+  }
+  async function startDb() {
+    const timer = setTimeout(() => { if (state.dbMode === "loading") { state.dbMode = "slow"; render(); } }, 10000);
+    await loadAssign();
+    clearTimeout(timer);
+    render();
+  }
+  // Writes only the fields in `patch`; fields saved earlier for this show are kept.
+  async function writeAssign(e, patch, okMsg) {
+    if (!db) return false;
+    const base = e.assigned ? { ...e.assigned } : {};
+    delete base.id;
+    const body = { ...base, ...patch, date: dateKey(e.d), name: e.name, updatedAt: new Date().toISOString() };
+    try {
+      if (e.sid && patch.tech !== undefined) {
+        await gas("setSheetTech", e.sid, String(patch.tech || ""));
+        const pr = (state.prog || []).find(x => x.sid === e.sid); if (pr) pr.tech = String(patch.tech || "").trim();
+      }
+      const saved = await gas("saveAssignment", e.aid, body);
+      state.assign.set(e.aid, { ...saved, id: e.aid });
+      if (okMsg) toast(okMsg);
+      render();
+      return true;
+    } catch (err) {
+      toast("השמירה לא הצליחה. נסו שוב.");
+      render();
+      return false;
+    }
+  }
+  async function saveAssign(e, tech, loc, notes, btn) {
+    btn.disabled = true; btn.textContent = "שומר…";
+    await writeAssign(e, { tech: tech.trim(), loc: loc.trim(), notes: notes.trim().slice(0, 200) }, "השיבוץ נשמר");
+    btn.disabled = false; btn.textContent = "שמירה";
+  }
+  const HIDE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 19 12 19c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const SHOW_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  function hideBtn(e) {
+    if (state.dbMode === "none") return null;
+    const b = h("button", { class: "hidebtn", type: "button", title: e.hidden ? "החזרת השורה" : "הסתרת השורה", "aria-label": e.hidden ? "החזרת השורה" : "הסתרת השורה", disabled: state.dbMode === "readonly" });
+    b.innerHTML = e.hidden ? SHOW_SVG : HIDE_SVG;
+    b.addEventListener("click", ev => { ev.stopPropagation(); writeAssign(e, { hidden: !e.hidden }, e.hidden ? "השורה הוחזרה" : "השורה הוסתרה"); });
+    return b;
+  }
+
+  // ---------- hidden rows: one place to see and restore every hidden row (any month, past or upcoming) ----------
+  const hiddenAll = () => state.built ? [...state.built.evs, ...state.built.orphans].filter(e => e.hidden).sort((x, y) => x.d - y.d) : [];
+  let hidPanel = null;
+  function renderHiddenPanel() {
+    if (!hidPanel) return;
+    const body = hidPanel.querySelector(".tp-body"); body.replaceChildren();
+    const list = hiddenAll();
+    if (!list.length) { body.append(h("div", { class: "state", text: "אין שורות מוסתרות." })); return; }
+    const ro = state.dbMode === "readonly" || state.dbMode === "none";
+    const rows = list.map(e => h("tr", null,
+      h("td", { class: "num", text: dmy(e.d) }),
+      h("td", null, h("div", { text: e.name }), e.match === "orphan" ? h("div", { class: "rp-sub muted", text: "מטופס האמנים, לא מופיע בסידור" }) : null),
+      h("td", { class: "muted", text: dayDiff(e.d) < 0 ? "עבר" : "קרוב" }),
+      h("td", null, h("button", { class: "btn", type: "button", disabled: ro, text: "החזרה", onclick: () => writeAssign(e, { hidden: false }, "השורה הוחזרה") }))));
+    body.append(h("div", { class: "tblwrap" }, h("table", { class: "tbl tp-tbl" }, h("tbody", null, rows))));
+    if (list.length > 1 && !ro) body.append(h("button", { class: "btn primary", type: "button", text: "החזרת כל השורות (" + list.length + ")", onclick: async () => { for (const e of hiddenAll()) await writeAssign(e, { hidden: false }); toast("כל השורות הוחזרו"); } }));
+  }
+  function openHidden() {
+    if (hidPanel) return;
+    const close = () => { hidPanel.remove(); hidPanel = null; };
+    hidPanel = h("div", { class: "shot-ov", role: "dialog", "aria-label": "שורות מוסתרות" },
+      h("div", { class: "shot-box tp-box" }, h("div", { class: "shot-top" }, h("strong", { text: "שורות מוסתרות" }), h("button", { class: "btn", type: "button", text: "סגירה", onclick: close })), h("div", { class: "tp-body" })));
+    hidPanel.addEventListener("click", ev => { if (ev.target === hidPanel) close(); });
+    document.body.append(hidPanel); renderHiddenPanel();
+  }
+
+  function guessLoc(t) {
+    if (/מיני\s*קלאב|במיני|מיי\s*קלאב/.test(t)) return "מיני קלאב";
+    if (/חצר/.test(t)) return "חצר";
+    if (/בברך|הברך/.test(t)) return "הברך";
+    if (/ברחם|הרחם/.test(t)) return "הרחם";
+    return "";
+  }
+
+  async function loadForm(fresh) {
+    const p = { values: await gas("getTab", SHEET, FORM_TAB) };
+    if (!p || !Array.isArray(p.values)) throw { code: "shape" };
+    return parseForm(p.values);
+  }
+
+  function parseForm(values) {
+    const headers = (values[0] || []).map(clean);
+    const idx = {}, used = new Set();
+    for (const [key, test] of FIELDS) {
+      const i = headers.findIndex((hd, j) => !used.has(j) && hd && test(hd));
+      if (i >= 0) { idx[key] = i; used.add(i); }
+    }
+    state.extras = headers.map((hd, j) => ({ hd, j })).filter(x => x.hd && !used.has(x.j) && x.hd !== "מזהה סידור");
+    return values.slice(1).filter(r => Array.isArray(r) && r.some(c => clean(c))).map((r, n) => {
+      const o = { _n: n, _raw: r };
+      for (const [key] of FIELDS) o[key] = idx[key] != null ? clean(r[idx[key]]) : "";
+      o.d = parseDate(o.date);
+      o.phones = phones(o.contact + " " + o.phone);
+      o.checks = [
+        ["מפרט טכני", urls(o.tech).length > 0],
+        ["תמונות", urls(o.images).length > 0],
+        ["טקסט עברית", filled(o.textHe)],
+        ["טקסט אנגלית", filled(o.textEn)],
+        ["וידאו", urls(o.video).length > 0],
+        ["מחיר", filled(o.price)],
+        ["טלפון", o.phones.length > 0],
+      ];
+      o.missing = o.checks.filter(c => !c[1]).map(c => c[0]);
+      return o;
+    });
+  }
+
+  // The program calendar is the source of truth for date and name; the technician schedule adds
+  // technician / location, and the artist form adds the materials.
+  const formKey = f => f.ts + "|" + f.artist;
+  const DEFAULT_DOORS = "21:00";   // שעת פתיחת דלתות כשלא נרשמה אחרת
+  function buildEvents() {
+    const sched = state.sched || [], forms = state.forms || [];
+    const used = new Set(), usedSched = new Set();
+    const evs = (state.prog || []).map(p => ({ d: p.d, name: p.name, progLinks: p.links, sid: p.sid, loc: p.loc || "", tech: p.tech || "", trainee: "", entry: "", start: "", phone: "", spec: "", notes: p.notes || "", doors: DEFAULT_DOORS, f: null, match: null }));
+    for (const e of evs) {
+      e.locHint = guessLoc(e.name);
+      e.mn = e.name + " " + (e.schedName || "");
+      e.aid = dateKey(e.d) + "~" + hashStr(norm(e.name));
+    }
+    // Assignments made in the dashboard win over the sheet. A cell renamed in the program keeps
+    // its assignment when it is the only unmatched event on that day.
+    const exact = new Set();
+    for (const e of evs) if (state.assign.has(e.aid)) { exact.add(e.aid); applyAssign(e, state.assign.get(e.aid)); }
+    const loose = [...state.assign.values()].filter(a => !exact.has(a.id));
+    for (const a of loose) {
+      const day = evs.filter(e => dateKey(e.d) === a.date && !state.assign.has(e.aid) && !e.assigned);
+      if (day.length === 1) applyAssign(day[0], a);
+    }
+    // A form joins a schedule row only when its date is exactly the schedule date AND the names agree
+    // (or the owner linked them by hand). A date match alone is never enough.
+    const day = f => f.d ? f.d.getTime() : null;
+    for (const e of evs) {
+      const lk = e.assigned && e.assigned.formLink;
+      if (!lk) continue;
+      const f = forms.find(x => formKey(x) === lk && day(x) === e.d.getTime() && !used.has(x));
+      if (f) { e.f = f; e.match = "manual"; used.add(f); }
+    }
+    const byDay = new Map();
+    evs.forEach(e => { const k = e.d.getTime(); byDay.set(k, (byDay.get(k) || []).concat(e)); });
+    for (const [k, dayEvs] of byDay) {
+      const pairs = [];
+      dayEvs.filter(e => !e.f).forEach(e => forms.filter(f => day(f) === k && !used.has(f)).forEach(f => { const s = score(e.mn, f); if (s > 0) pairs.push([s, e, f]); }));
+      pairs.sort((x, y) => y[0] - x[0]);
+      for (const [, e, f] of pairs) if (!e.f && !used.has(f)) { e.f = f; e.match = "date"; used.add(f); }
+    }
+    // same-date forms the owner may want to link by hand
+    for (const e of evs) if (!e.f) e.cand = forms.filter(f => day(f) === e.d.getTime() && !used.has(f));
+    evs.forEach(e => e.key = "s" + e.d.getTime() + norm(e.name));
+    const orphans = forms.filter(f => f.d && !used.has(f) && dayDiff(f.d) >= 0)
+      .map(f => ({ d: f.d, name: f.artist || f.showName || "ללא שם", f, match: "orphan", key: "f" + f._n, aid: "f~" + hashStr(f.ts + "|" + f.artist) }));
+    orphans.forEach(e => { const a = state.assign.get(e.aid); if (a) { e.assigned = a; e.hidden = !!a.hidden; } });
+    evs.forEach(e => e.hay = [e.name, e.loc, e.tech, e.notes, e.f && e.f.artist, e.f && e.f.showName, e.f && e.f.genre].join(" ").toLowerCase());
+    orphans.forEach(e => e.hay = [e.name, e.f.showName, e.f.genre].join(" ").toLowerCase());
+    return { evs, orphans };
+  }
+
+  // ---------- render ----------
+  function render() {
+    // Don't rebuild the list under someone who is typing an assignment; catch up when they leave the field.
+    const ae = document.activeElement; if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.closest(".assign, .tbl")) { state.dirty = true; return; }
+    if (state.layout === "docs" && docState.edit) { state.dirty = true; return; }
+    state.dirty = false;
+    renderSub(); renderNotice(); renderDatalists(); const b = state.prog ? buildEvents() : null; state.built = b; try { pushTechDetails(b); } catch (err) { console.error(err); toast("שגיאה בהכנת הפרטים לטכנאים: " + (err && err.message)); } renderSummary(b); renderList(b); }
+  // מה שהטכנאי רואה בלינק שלו על כל הופעה: נשלח לגיליון רק כשמשהו השתנה.
+  var lastDetails = "";
+  function pushTechDetails(b) {
+    if (!b || state.dbMode === "none" || state.dbMode === "readonly" || !state.assign) return;
+    const out = {};
+    b.evs.filter(e => e.sid && dayDiff(e.d) >= 0).forEach(e => {
+      const f = e.f && e.match !== "old" ? e.f : null;
+      out[e.sid] = { doors: clean(e.doors), notes: clean(e.notes), loc: clean(e.loc),
+        spec: f ? urls(f.tech || "")[0] || "" : "", contact: f ? clean(f.contact) : "", phones: f ? f.phones.slice(0, 2) : [],
+        artist: f ? clean(f.artist) : "", seating: f ? clean(f.seating) : "" };
+    });
+    const js = JSON.stringify(out);
+    if (js === lastDetails) return;
+    lastDetails = js;
+    gas("saveTechDetails", js).catch(err => { lastDetails = ""; toast("הפרטים לא עברו לדף הטכנאים: " + ((err && err.message) || "")); });
+  }
+  function renderSub() {
+    const t = state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : null;
+    $("sub").textContent = t ? `תאריכים מהתוכניה · חומרים מטופס האמנים · עודכן ב-${t}` : (state.progErr ? "אין חיבור לתוכניה" : "מתחבר לגיליונות…");
+  }
+  function renderNotice() {
+    const box = $("notice"); box.replaceChildren();
+    if (state.prog && state.progErr) box.append(h("div", { class: "notice", text: "הרענון האחרון של התוכניה לא הצליח. מוצגים הנתונים מהטעינה הקודמת." }));
+    if (state.formErr && state.prog) box.append(h("div", { class: "notice", text: state.forms ? "הרענון האחרון של טופס האמנים לא הצליח. מוצגים החומרים מהטעינה הקודמת." : "לא הצלחנו לקרוא את לשונית \"טופס אמנים\", ולכן חומרי השיווק והטכני לא מוצגים כרגע." }));
+  }
+  function renderSummary(b) {
+    const s = $("summary"); s.replaceChildren();
+    if (!b) return;
+    const up = b.evs.filter(e => dayDiff(e.d) >= 0).sort((x, y) => x.d - y.d);
+    const next = up[0];
+    const gaps = up.filter(e => dayDiff(e.d) <= 21 && e.f && e.match !== "old" && e.f.missing.length).length;
+    const noTech = up.filter(e => dayDiff(e.d) <= 30 && !e.tech).length;
+    s.append(
+      h("div", { class: "tile next" },
+        h("div", { class: "lbl", text: "ההופעה הבאה" }),
+        h("div", { class: "val", text: next ? next.name : "אין הופעות קרובות בסידור" }),
+        next ? h("div", { class: "meta num", text: [fFull.format(next.d), whenLabel(dayDiff(next.d)), next.loc, next.tech ? "טכנאי: " + next.tech : ""].filter(Boolean).join(" · ") }) : null),
+      tile("הופעות קרובות", up.length),
+      tile("חסרים חומרים (3 שבועות)", gaps),
+      tile("בלי טכנאי (30 יום)", noTech));
+  }
+  const tile = (l, v) => h("div", { class: "tile" }, h("div", { class: "lbl", text: l }), h("div", { class: "val num", text: String(v) }));
+
+  function renderList(b) {
+    const list = $("list"); list.replaceChildren();
+    $("v-up").setAttribute("aria-pressed", state.view === "upcoming");
+    $("v-past").setAttribute("aria-pressed", state.view === "past");
+    $("t-docs").setAttribute("aria-selected", String(state.layout === "docs"));
+    $("bar").hidden = state.layout === "docs";
+    if (state.layout === "docs") { $("t-loz").setAttribute("aria-selected", "false"); $("t-sched").setAttribute("aria-selected", "false"); renderDocs(list); return; }
+    if (!b) { list.append(stateBox()); $("count").textContent = ""; return; }
+
+    $("l-cal").setAttribute("aria-pressed", state.layout === "cal");
+    $("l-table").setAttribute("aria-pressed", state.layout === "table");
+    $("t-loz").setAttribute("aria-selected", String(state.layout !== "sched" && state.layout !== "docs"));
+    $("t-sched").setAttribute("aria-selected", String(state.layout === "sched"));
+    $("vsw").hidden = state.layout === "sched";
+    if (state.layout === "sched") { renderSched(list); return; }
+    const q = state.q.trim().toLowerCase();
+    let rows = b.evs.filter(e => !q || e.hay.includes(q));
+    rows = state.view === "upcoming" ? rows.filter(e => dayDiff(e.d) >= 0).sort((x, y) => x.d - y.d) : rows.filter(e => dayDiff(e.d) < 0).sort((x, y) => y.d - x.d);
+    let orph = state.view === "upcoming" ? b.orphans.filter(e => !q || e.hay.includes(q)).sort((x, y) => x.d - y.d) : [];
+    const nHidden = rows.filter(e => e.hidden).length + orph.filter(e => e.hidden).length;
+    if (!state.showHidden) { rows = rows.filter(e => !e.hidden); orph = orph.filter(e => !e.hidden); }
+    const hid = $("hid"), nAllHidden = hiddenAll().length;
+    hid.hidden = !nAllHidden;
+    hid.textContent = `שורות מוסתרות (${nAllHidden})`;
+    renderHiddenPanel();
+    $("count").textContent = `${rows.length} הופעות`;
+
+    if (state.layout === "table") { renderTable(list, rows, orph); return; }
+    if (state.layout === "cal") { renderCal(list, rows); return; }
+
+    if (!rows.length) list.append(h("div", { class: "state" }, h("h3", { text: q ? "לא נמצאו הופעות לחיפוש הזה" : state.view === "upcoming" ? "אין הופעות קרובות בסידור" : "אין הופעות שעברו" }), q ? "נסו שם אחר או נקו את החיפוש." : "הופעה שתתווסף ללשונית החודש בגיליון תופיע כאן."));
+
+    let month = "";
+    for (const e of rows) {
+      const m = fMonth.format(e.d);
+      if (m !== month) { month = m; list.append(h("h2", { class: "month", text: m })); }
+      list.append(showEl(e));
+    }
+    if (orph.length) {
+      list.append(h("h2", { class: "month alert", text: `מילאו טופס אבל לא מופיעים בתוכניה (${orph.length})` }));
+      orph.forEach(e => list.append(showEl(e)));
+    }
+  }
+
+  function cellInput(e, field, value, opts) {
+    if (state.dbMode === "none" || state.dbMode === "readonly") return h("span", { class: value ? "" : "muted", text: value || "—" });
+    if (opts.multi) {
+      const ta = h("textarea", { class: "cell cell-ta", rows: "1", maxlength: opts.max || null, placeholder: opts.ph, "aria-label": opts.label + " · " + e.name });
+      ta.value = value || "";
+      const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+      requestAnimationFrame(fit);
+      ta.addEventListener("input", fit);
+      ta.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); ta.blur(); } if (ev.key === "Escape") { ta.value = value || ""; fit(); ta.blur(); } });
+      ta.addEventListener("change", () => { const v = ta.value.trim().slice(0, opts.max || 1000); if (v !== (value || "")) writeAssign(e, { [field]: v }, "נשמר"); });
+      ta.addEventListener("blur", () => setTimeout(() => { if (state.dirty) render(); }, 0));
+      return ta;
+    }
+    const inp = h("input", { class: "cell", value: value || "", list: opts.list || null, maxlength: opts.max || null, placeholder: opts.ph, "aria-label": opts.label + " · " + e.name });
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } if (ev.key === "Escape") { inp.value = value || ""; inp.blur(); } });
+    inp.addEventListener("change", () => { const v = inp.value.trim().slice(0, opts.max || 200); if (v !== (value || "")) writeAssign(e, { [field]: v }, "נשמר"); });
+    inp.addEventListener("blur", () => setTimeout(() => { if (state.dirty) render(); }, 0));
+    return inp;
+  }
+
+
+  // Reminder cell: status of the technician WhatsApp (7 days before) and the artist e-mail (14 days before).
+  function remCell(e, n) {
+    const td = h("td", { class: "remcol" });
+    if (n < 0 || e.hidden) return td;
+    const line = h("div", { class: "rem-l" });
+    const t = clean(e.tech) ? findTech(e.tech) : null, sent = e.assigned && e.assigned.waTechAt;
+    if (!clean(e.tech)) line.append(h("span", { class: "muted", text: "—" }));
+    else if (!t || !clean(t.phone)) line.append(h("button", { class: "linkbtn rp-warn", type: "button", text: "חסר טלפון ל" + e.tech, onclick: openTechs }));
+    else if (n > 7) line.append(h("span", { class: "muted", text: "בעוד " + (n - 7) + " ימים" }));
+    else {
+      const link = waLink(t.phone, techMsg(e, t, n));
+      if (!link) line.append(h("span", { class: "rp-warn", text: "טלפון לא תקין" }));
+      else {
+        const a = h("a", { class: "rembtn" + (sent ? " done" : ""), href: link, target: "_blank", rel: "noopener", title: sent ? "נשלח. לחיצה תפתח שוב את ההודעה" : "פתיחת וואטסאפ עם הודעה מוכנה", text: sent ? "✓ נשלח " + dmy(new Date(sent)).slice(0, 5) : "שליחה בוואטסאפ" });
+        a.addEventListener("click", () => { writeAssign(e, { waTechAt: new Date().toISOString() }, "סומן כנשלח"); });
+        line.append(a);
+      }
+    }
+    td.append(line);
+    if (e.match === "manual") td.append(h("button", { class: "linkbtn rem-m", type: "button", text: "ניתוק הטופס", onclick: () => writeAssign(e, { formLink: "" }, "הטופס נותק") }));
+    for (const c of (e.cand || []).slice(0, 2)) td.append(h("button", { class: "linkbtn rem-m rp-warn", type: "button", title: "בטופס יש אותו תאריך אבל שם אחר. לחיצה מחברת אותו להופעה הזו.", text: "חיבור לטופס של " + (c.artist || c.showName || "?"), onclick: () => writeAssign(e, { formLink: formKey(c) }, "הטופס חובר") }));
+    const mailed = state.mail[e.aid];
+    if (mailed) td.append(h("div", { class: "rem-m rp-ok", text: "מייל לאמן נשלח " + dmy(new Date(mailed)).slice(0, 5) }));
+    else if (n <= 14 && e.f && e.match !== "old" && !e.f.email) td.append(h("div", { class: "rem-m rp-warn", text: "אין מייל לאמן בטופס" }));
+    else if (n <= 14 && MAIL_AUTO) td.append(h("div", { class: "rem-m muted", text: "מייל לאמן: מחר בבוקר" }));
+    return td;
+  }
+
+  // Small marker next to the name: did the artist fill the form for this exact date?
+  function formMark(e) {
+    if (e.match === "orphan") return null;
+    const ok = e.f && e.match !== "old";
+    const m = h("span", { class: "fmark " + (ok ? "yes" : "no"), title: ok ? (e.f.missing.length ? "הטופס מולא, חסר: " + e.f.missing.join(", ") : "הטופס מולא") : "האמן עוד לא מילא טופס" });
+    m.textContent = ok ? "V" : "X"; return m;
+  }
+  function formDot(e) {
+    if (e.match === "orphan" || dayDiff(e.d) < -1) return null;
+    const ok = e.f && e.match !== "old";
+    const n = ok ? e.f.missing.length : 0;
+    const d = h("span", { class: "fdot " + (ok ? (n ? "part" : "yes") : "no"), title: ok ? (n ? "הטופס מולא, חסר: " + e.f.missing.join(", ") : "הטופס מולא במלואו") : "האמן עוד לא מילא טופס", role: "img", "aria-label": ok ? (n ? "הטופס מולא חלקית" : "הטופס מולא") : "הטופס לא מולא" });
+    d.textContent = ok ? (n ? "◐" : "✓") : "○";
+    return d;
+  }
+  function renderTable(list, rows, orph) {
+    if (!rows.length) { list.append(h("div", { class: "state" }, h("h3", { text: "אין הופעות להצגה" }), "נסו לשנות את החיפוש או את התצוגה.")); return; }
+    const body = h("tbody");
+    let month = "", byMonth = {};
+    for (const e of rows) {
+      const m = fMonth.format(e.d);
+      if (m !== month) {
+        month = m; const evs = byMonth[m] = [];
+        const shot = h("button", { class: "shotbtn", type: "button", title: "צילום החודש לשליחה", "aria-label": "צילום " + m });
+        shot.innerHTML = CAM_SVG + "<span>צילום</span>";
+        shot.addEventListener("click", () => shotMonth(m, evs, shot));
+        body.append(h("tr", { class: "mrow" }, h("td", { colspan: "9" }, h("div", { class: "mhead" }, h("span", { text: m }), shot))));
+      }
+      byMonth[m].push(e);
+      const n = dayDiff(e.d);
+      const wd = e.d.getDay(), lt = locTone(e.loc), tt = techTone(e.tech);
+      const trc = [e.hidden ? "is-hidden" : "", wd === 5 || wd === 6 ? "wknd" : "", n === 0 ? "today" : ""].filter(Boolean).join(" ") || null;
+      body.append(h("tr", { class: trc, "data-key": e.key },
+        h("td", { class: "hcol" }, hideBtn(e)),
+        h("td", { class: "num dcol" }, h("div", { text: dmy(e.d) }), h("div", { class: "wk", text: fWeek.format(e.d) + (n >= 0 && n <= 1 ? " · " + whenLabel(n) : "") }),
+          e.sid ? h("label", { class: "doors", title: "שעת פתיחת דלתות" }, h("span", { text: "דלתות" }), cellInput(e, "doors", e.doors, { max: 10, ph: "--:--", label: "פתיחת דלתות" })) : null),
+        h("td", { class: "ncol" }, h("button", { class: "namebtn", type: "button", "aria-expanded": String(state.open.has(e.key)), title: "כל הפרטים: טופס, מפרט טכני, איש קשר", onclick: () => { state.open.has(e.key) ? state.open.delete(e.key) : state.open.add(e.key); render(); } }, h("span", { class: "caret", "aria-hidden": "true", text: "▾" }), " ", e.name)),
+        h("td", { class: "fcol" }, formMark(e)),
+        h("td", { class: "pcol" }, ...((e.f && e.match !== "old" ? e.f.phones : []).slice(0, 2).map(p => h("div", { class: "num", dir: "ltr", text: fmtPhone(p) })))),
+        h("td", { class: lt ? "tone" : (n >= 0 ? "need" : null), style: lt ? toneVars(lt) : null }, cellInput(e, "loc", e.loc, { list: "dl-loc", ph: e.locHint ? e.locHint + "?" : "מיקום", label: "מיקום" })),
+        h("td", { class: tt ? "tech-on" : (n >= 0 ? "need" : null), style: tt ? toneVars(tt) : null }, h("div", { class: "tw" }, cellInput(e, "tech", e.tech, { list: "dl-tech", ph: n >= 0 ? "לא שובץ" : "טכנאי", label: "טכנאי" }))),
+        remCell(e, n),
+        h("td", { class: e.notes ? "has-notes" : null }, cellInput(e, "notes", e.notes, { max: 1000, ph: "הערה…", label: "הערות", multi: true }))));
+      if (state.open.has(e.key)) body.append(h("tr", { class: "drow" }, h("td", { colspan: "9" }, h("article", { class: "show", "data-open": "" }, detail(e)))));
+    }
+    const usedLocs = [...new Set(rows.map(e => clean(e.loc)).filter(Boolean))];
+    if (usedLocs.length) list.append(h("div", { class: "legend" }, usedLocs.map(l => h("span", { style: toneVars(locTone(l)) }, h("i"), l)),
+      h("span", null, h("i", { style: "--tc:var(--warn);--ts:var(--warn-soft)" }), "חסר שיבוץ"),
+      h("span", null, h("i", { style: "--tc:var(--line);--ts:var(--wk)" }), "סוף שבוע")));
+    const LBL = ["", "תאריך", "שם", "טופס אמן", "טלפון", "מיקום", "טכנאי", "תזכורת", "הערות"];
+    body.querySelectorAll("tr:not(.mrow):not(.drow)").forEach(tr => [...tr.children].forEach((td, i) => { if (LBL[i]) td.dataset.label = LBL[i]; }));
+    list.append(h("div", { class: "tblwrap" }, h("table", { class: "tbl main" },
+      h("thead", null, h("tr", null, h("th", { class: "hcol" }, h("span", { class: "sr", text: "הסתרה" })), h("th", { text: "תאריך" }), h("th", { text: "שם" }), h("th", { text: "טופס אמן" }), h("th", { text: "טלפון" }), h("th", { text: "מיקום" }), h("th", { text: "טכנאי" }), h("th", { text: "תזכורת" }), h("th", { text: "הערות" }))),
+      body)));
+    if (orph.length) {
+      list.append(h("h2", { class: "month", text: "מילאו טופס ולא מופיעים בתוכניה (" + orph.length + ")" }));
+      for (const e of orph) list.append(showEl(e));
+    }
+  }
+
+
+  // ---------- message templates (shared with the server) ----------
+  const DEFAULT_TPL = {
+    artistSubject: "%שם_המקום%: ההופעה %הופעה% %מתי% (%תאריך_קצר%)",
+    artistBody: "שלום %שם_אמן%,\n\nתזכורת: %מתי% מתקיימת ההופעה %הופעה% ב%שם_המקום%.\n\nתאריך: %תאריך%\nמיקום: %מיקום%\nסוג המופע: %סוג%\nהמפרט הטכני שמסרתם: %מפרט_אמן%\nאיש קשר מטעמכם: %איש_קשר%\nהטכנאי שיפעיל את ההופעה: %טכנאי%\n\n%מפרט_מקום%\n\n%חסר%\n\n%פרטי_קשר%\n\nנתראה בהופעה,\n%שם_המקום%",
+    techBody: "היי %שם_טכנאי%,\nתזכורת: %מתי% (%תאריך%) יש הופעה - %הופעה% %במיקום%.\nצריך לדבר עם האמן לפני ההופעה ולסגור פרטים טכניים.\nאיש קשר: %איש_קשר%\nמפרט טכני: %מפרט_אמן%",
+    attach: true,
+  };
+  function fillTpl(text, vars) {
+    const out = [];
+    String(text || "").split(/\r?\n/).forEach(line => {
+      let had = false, any = false;
+      const l = line.replace(/%([^%\n]+)%/g, (m, k) => { if (!(k in vars)) return m; had = true; const v = clean(vars[k]); if (v) any = true; return v; });
+      if (had && !any) return;
+      out.push(l.replace(/\s+([.,])/g, "$1").replace(/[ \t]+$/, ""));
+    });
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function tplVars(e, n, o) {
+    const f = e.f || {}, ph = f.phones || [];
+    const when = n === 0 ? "היום" : n === 1 ? "מחר" : n === 14 ? "בעוד שבועיים" : "בעוד " + n + " ימים";
+    const known = clean(f.contact).replace(/\D/g, "");
+    const extra = ph.filter(p => !known.includes(p.replace(/\D/g, ""))).map(fmtPhone);
+    const miss = (f.missing || []);
+    return {
+      "שם_אמן": f.artist || "", "הופעה": f.showName || e.name, "תאריך": o.dateText(e.d), "תאריך_קצר": dmy(e.d), "מתי": when,
+      "מיקום": e.loc || "", "במיקום": e.loc ? "ב" + e.loc : "", "סוג": f.seating || "",
+      "מפרט_אמן": urls(f.tech || "")[0] || "", "איש_קשר": [clean(f.contact), extra.join(" / ")].filter(Boolean).join(" "),
+      "טכנאי": o.includeTech ? (e.tech || "") : "", "חסר": miss.length ? "כדי שנוכל להתכונן, עדיין חסר אצלנו: " + miss.join(", ") + ". אפשר לעדכן בטופס האמנים." : "",
+      "שם_המקום": o.venueName, "פרטי_קשר": o.venueContacts, "מפרט_מקום": o.attached ? "מצורף המפרט הטכני של המקום." : "",
+    };
+  }
+
+
+
+  // ---------- לוח שנה: ראשון עד שבת מימין לשמאל, כל החודשים ברצף בגלילה ----------
+  const WD_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+  function renderCal(list, rows) {
+    if (!rows.length) { list.append(h("div", { class: "state" }, h("h3", { text: "אין הופעות להצגה" }), "נסו לשנות את החיפוש או את התצוגה.")); return; }
+    const byDay = new Map(); rows.forEach(e => { const k = dateKey(e.d); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(e); });
+    const ds = rows.map(e => e.d).sort((a, b) => a - b);
+    let m = new Date(ds[0].getFullYear(), ds[0].getMonth(), 1);
+    const last = new Date(ds[ds.length - 1].getFullYear(), ds[ds.length - 1].getMonth(), 1);
+    const months = []; while (m <= last) { months.push(m); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
+    if (state.view === "past") months.reverse();
+    const tk = dateKey(today());
+    for (const m0 of months) {
+      list.append(h("h2", { class: "month cal-m", text: fMonth.format(m0) }));
+      const grid = h("div", { class: "cal" }, WD_HE.map((w, i) => h("div", { class: "cal-wd" + (i >= 5 ? " we" : ""), text: w })));
+      const lead = m0.getDay(), dim = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
+      for (let i = 0; i < lead; i++) grid.append(h("div", { class: "cal-d out" }));
+      for (let d = 1; d <= dim; d++) {
+        const dt = new Date(m0.getFullYear(), m0.getMonth(), d), k = dateKey(dt), evs = byDay.get(k) || [];
+        const cell = h("div", { class: "cal-d" + (dt.getDay() >= 5 ? " we" : "") + (k === tk ? " today" : "") }, h("div", { class: "cal-n num", text: String(d) }));
+        evs.forEach(e => {
+          const lt = locTone(e.loc);
+          const b = h("button", { type: "button", class: "cal-e" + (e.hidden ? " is-hidden" : ""), style: lt ? toneVars(lt) : null, title: [e.name, e.loc, e.tech ? "טכנאי: " + e.tech : "אין טכנאי"].filter(Boolean).join(" · ") },
+            h("span", { class: "cal-t", text: e.name }),
+            h("span", { class: "cal-s" + (e.tech ? "" : " miss"), text: [e.loc, e.tech || "אין טכנאי"].filter(Boolean).join(" · ") }));
+          b.addEventListener("click", () => { state.layout = "table"; state.open.add(e.key); saveLayout(); render(); setTimeout(() => { const el = document.querySelector('tr[data-key="' + CSS.escape(e.key) + '"]'); if (el) el.scrollIntoView({ block: "center" }); }, 0); });
+          cell.append(b);
+        });
+        grid.append(cell);
+      }
+      const tail = (7 - ((lead + dim) % 7)) % 7;
+      for (let i = 0; i < tail; i++) grid.append(h("div", { class: "cal-d out" }));
+      list.append(h("div", { class: "calwrap" }, grid));
+    }
+  }
+
+
+  // ---------- מסמכים: הסכם העבודה ודף הבקליין. עריכה, שמירה ושיתוף ----------
+  const docState = { data: null, loading: false, err: "", edit: null, open: null };
+  async function loadDocs() {
+    docState.loading = true;
+    try { docState.data = await gas("getDocs"); docState.data.assetMap = JSON.parse(docState.data.assets); docState.err = ""; }
+    catch (err) { docState.err = err.message || "שגיאה"; }
+    docState.loading = false;
+    if (state.layout === "docs") render();
+  }
+  const fWhenSaved = iso => iso ? "נשמר " + dmy(new Date(iso)) + " " + new Date(iso).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "עוד לא נערך";
+  function shareRow(url, text) {
+    const copyBtn = h("button", { class: "btn", type: "button", text: "העתקת לינק" });
+    copyBtn.addEventListener("click", () => { copy(url); });
+    return h("div", { class: "doc-share" },
+      h("a", { class: "btn wa", href: "https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), target: "_blank", rel: "noopener", text: "שיתוף בוואטסאפ" }),
+      copyBtn,
+      h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", text: "פתיחה" }));
+  }
+  const withAssets = html => { const m = docState.data.assetMap; Object.keys(m).forEach(k => { html = html.split('src="' + k + '"').join('src="' + m[k] + '"'); }); return html; };
+  const withoutAssets = html => { const m = docState.data.assetMap; Object.keys(m).forEach(k => { html = html.split(m[k]).join(k); }); return html; };
+  function docRender() { const list = $("list"); list.replaceChildren(); renderDocs(list); }
+  function docCard(key, title, savedAt, url, shareText, body) {
+    const open = docState.open === key || docState.edit === key, editing = docState.edit === key;
+    const B = (t, cls, fn) => { const b = h("button", { class: "btn" + (cls ? " " + cls : ""), type: "button", text: t }); b.addEventListener("click", fn); return b; };
+    const copyBtn = B("העתקת לינק", "", () => copy(url));
+    const head = h("div", { class: "doc-head" },
+      h("button", { class: "doc-toggle", type: "button", "aria-expanded": String(open), onclick: () => { if (editing) return; docState.open = open ? null : key; docRender(); } },
+        h("span", { class: "caret", "aria-hidden": "true", text: "▾" }), h("span", null, h("strong", { text: title }), h("span", { class: "doc-sub", text: " · " + fWhenSaved(savedAt) }))),
+      editing ? null : h("div", { class: "doc-share" },
+        B("עריכה", "", () => { docState.edit = key; docState.open = key; docRender(); }),
+        h("a", { class: "btn wa", href: "https://wa.me/?text=" + encodeURIComponent(shareText + "\n" + url), target: "_blank", rel: "noopener", text: "שיתוף בוואטסאפ" }),
+        copyBtn,
+        h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", text: "פתיחה" })));
+    const card = h("section", { class: "doc" + (open ? " open" : "") }, head);
+    if (open) card.append(body(editing));
+    return card;
+  }
+  function editBar(onSave) {
+    const save = h("button", { class: "btn primary", type: "button", text: "שמירה" });
+    save.addEventListener("click", async () => {
+      save.disabled = true; save.textContent = "שומר…";
+      try { await onSave(); docState.edit = null; toast("נשמר"); await loadDocs(); docRender(); }
+      catch (err) { toast("השמירה לא הצליחה: " + ((err && err.message) || "")); save.disabled = false; save.textContent = "שמירה"; }
+    });
+    return h("div", { class: "doc-share" }, save, h("button", { class: "btn", type: "button", text: "ביטול", onclick: () => { docState.edit = null; docRender(); } }));
+  }
+  function renderDocs(list) {
+    $("count").textContent = "";
+    const D = docState.data;
+    if (!D) {
+      list.append(h("div", { class: "state" }, h("h3", { text: docState.err ? "לא הצלחנו לטעון את המסמכים" : "טוען את המסמכים…" }), docState.err || ""));
+      if (!docState.loading && !docState.err) loadDocs();
+      return;
+    }
+    const A = D.agreement;
+    list.append(docCard("agreement", "הסכם עבודה", D.agreementAt, D.joinUrl, "הסכם עבודה- הרחם: ממלאים פרטים וחותמים כאן", editing => {
+      if (!editing) return h("div", { class: "doc-body" }, h("h3", { text: A.title }), A.party ? h("div", { class: "doc-sub", text: A.party }) : null, h("ul", null, A.items.map(t => h("li", { text: t }))));
+      const ti = h("input", { class: "doc-in", "aria-label": "כותרת" }); ti.value = A.title;
+      const pa = h("input", { class: "doc-in", "aria-label": "בין מי למי" }); pa.value = A.party || "";
+      const it = h("textarea", { class: "doc-in doc-ta", rows: String(A.items.length + 2), "aria-label": "סעיפים" }); it.value = A.items.join("\n");
+      return h("div", { class: "doc-body" },
+        h("label", { class: "doc-l" }, "כותרת", ti), h("label", { class: "doc-l" }, "בין מי למי", pa),
+        h("label", { class: "doc-l" }, "סעיפים (כל שורה היא סעיף)", it),
+        h("div", { class: "doc-note", text: "טכנאי שכבר חתם נשאר עם הנוסח שעליו חתם. הנוסח החדש חל על מי שיחתום מעכשיו." }),
+        editBar(() => gas("saveDoc", "agreement", JSON.stringify({ title: ti.value, party: pa.value, items: it.value.split("\n").map(x => x.trim()).filter(Boolean) }))));
+    }));
+    list.append(docCard("backline", "בקליין \"הרחם\"", D.backlineAt, D.backlineUrl, "בקליין \"הרחם\" - המפרט הטכני", editing => {
+      const frame = h("iframe", { class: "doc-frame", title: "דף הבקליין" });
+      const wrap = h("div", { class: "doc-body" }, editing ? h("div", { class: "doc-note ok", text: "לוחצים על כל טקסט בדף ומקלידים. בסוף לוחצים שמירה." }) : null, frame);
+      frame.addEventListener("load", () => {
+        let doc = null; try { doc = frame.contentDocument; } catch (e) {}
+        if (!doc) { if (editing) toast("הדפדפן חוסם עריכה בתוך הדף"); return; }
+        if (editing) { doc.body.contentEditable = "true"; doc.body.style.outline = "none"; doc.body.focus(); }
+        const fit = () => { frame.style.height = Math.max(400, doc.documentElement.scrollHeight) + "px"; };
+        fit(); setTimeout(fit, 700);
+      });
+      frame.srcdoc = withAssets(D.backline);
+      if (editing) wrap.append(editBar(() => {
+        const doc = frame.contentDocument; doc.body.removeAttribute("contenteditable"); doc.body.style.outline = "";
+        if (!doc.body.getAttribute("style")) doc.body.removeAttribute("style");
+        return gas("saveDoc", "backline", "<!DOCTYPE html>\n" + withoutAssets(doc.documentElement.outerHTML));
+      }));
+      return wrap;
+    }));
+  }
+
+  // ---------- סידור עבודה לטכנאים ----------
+  // החודש מאושר כאן, הטכנאים מסמנים זמינות בדף נפרד, והשיבוץ נכתב לעמודת הטכנאי בגיליון.
+  const ANS = { "יכול": ["✓", "y"], "אופציה": ["?", "m"], "לא יכול": ["✗", "n"] };
+  const schKey = d => dateKey(d).slice(0, 7);
+  const schLabel = k => FULL_MONTHS[+k.slice(5, 7) - 1] + " " + k.slice(0, 4);
+  const isoDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const fWhen = s => { const d = isoDate(s); return fWeek.format(d) + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
+  async function loadSched() {
+    state.schLoading = true;
+    try { state.sch = await gas("getSchedule"); state.schErr = null; }
+    catch (err) { state.schErr = err.message || "שגיאה"; }
+    state.schLoading = false;
+    if (state.layout === "sched") render();
+  }
+  function schResult(title, res) {
+    const sent = (res && res.sent) || [], ok = sent.filter(r => r.ok), bad = sent.filter(r => !r.ok);
+    state.schMsg = { title, lines: [ok.length ? "נשלח ל: " + ok.map(r => r.name).join(", ") : ""].concat(bad.map(r => "לא נשלח ל" + r.name + ": " + r.error)).filter(Boolean), bad: bad.length > 0 };
+  }
+  async function schAct(btn, fn, args, ask, title) {
+    if (ask && !confirm(ask)) return;
+    btn.disabled = true; const t = btn.textContent; btn.textContent = "רגע…";
+    try { const res = await gas(fn, ...args); if (title) schResult(title, res); else state.schMsg = null; await loadSched(); }
+    catch (err) { state.schMsg = { title: "הפעולה לא הצליחה", lines: [err.message || ""], bad: true }; render(); }
+    finally { btn.disabled = false; btn.textContent = t; }
+  }
+  async function schAssign(ev, label, td) {
+    const cur = ((state.prog || []).find(p => p.sid === ev.sid) || {}).tech || "";
+    const next = apos(cur) === apos(label) ? "" : label;
+    td.classList.add("busy");
+    const e = state.built && state.built.evs.find(x => x.sid === ev.sid);
+    try {
+      if (e) { if (!await writeAssign(e, { tech: next }, next ? "שובץ: " + label : "השיבוץ בוטל")) throw 0; }
+      else { await gas("setSheetTech", ev.sid, next); const pr = (state.prog || []).find(p => p.sid === ev.sid); if (pr) pr.tech = next; toast(next ? "שובץ: " + label : "השיבוץ בוטל"); render(); }
+    } catch { td.classList.remove("busy"); }
+  }
+  const apos = s => clean(s).replace(/[׳`’]/g, "'");
+  const techSplit = s => apos(s).split(/\s*[+,\/&]\s*/);
+  // כפתור וואטסאפ לכל טכנאי: פותח שיחה עם הודעה ולינק מוכנים, ונשאר רק ללחוץ "שלח".
+  function waPanel(k, kind, inMonth) {
+    const S = state.sch, sent = state.schSent || (state.schSent = new Set());
+    const techs = Object.values(S.techs).sort((a, b) => a.label.localeCompare(b.label, "he"));
+    const box = h("div", { class: "wa-box" });
+    box.append(h("div", { class: "wa-title", text: kind === "open"
+      ? "שליחת הלינק לבחירת תאריכים: לחיצה על טכנאי פותחת וואטסאפ עם הודעה מוכנה."
+      : "שליחת הסידור הסופי: כל טכנאי מקבל את התאריכים שלו. הטכנאים רואים את השיבוץ גם בדף שלהם." }));
+    const row = h("div", { class: "wa-row" });
+    techs.forEach(t => {
+      const link = S.appUrl + "?t=" + t.token;
+      let text;
+      if (kind === "open") text = "היי " + t.first + ", הסידור של " + schLabel(k) + " פתוח 🙂\nכאן מסמנים באילו תאריכים אתה יכול:\n" + link;
+      else {
+        const mine = inMonth.filter(p => techSplit(p.tech).includes(apos(t.label)));
+        if (!mine.length) return;
+        text = "היי " + t.first + ", הסידור שלך ל" + schLabel(k) + ":\n" + mine.map(p => dmy(p.d).slice(0, 5) + " " + fWeek.format(p.d) + " · " + p.name + (p.loc ? " (" + p.loc + ")" : "")).join("\n") + "\n\nכל הפרטים: " + link;
+      }
+      const key = k + kind + t.token;
+      if (!t.phone) { row.append(h("span", { class: "wa-btn off", title: "אין מספר טלפון בניהול טכנאים", text: t.label + " · אין טלפון" })); return; }
+      const a = h("a", { class: "wa-btn" + (sent.has(key) ? " done" : ""), href: "https://wa.me/" + t.phone + "?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener", text: (sent.has(key) ? "✓ " : "") + t.label });
+      a.addEventListener("click", () => { sent.add(key); a.classList.add("done"); a.textContent = "✓ " + t.label; });
+      row.append(a);
+    });
+    if (!row.childNodes.length) row.append(h("span", { class: "sch-empty", text: kind === "open" ? "אין טכנאים ב\"ניהול טכנאים\"." : "עוד אף טכנאי לא שובץ בחודש הזה." }));
+    box.append(row);
+    return box;
+  }
+  function renderSched(list) {
+    $("count").textContent = "";
+    if (!state.sch) {
+      list.append(h("div", { class: "state" }, h("h3", { text: state.schErr ? "לא הצלחנו לטעון את הסידור" : "טוען את הסידור…" }), state.schErr || ""));
+      if (!state.schLoading && !state.schErr) loadSched();
+      return;
+    }
+    const S = state.sch;
+    const evs = (state.prog || []).filter(p => dayDiff(p.d) >= 0).sort((a, b) => a.d - b.d);
+    $("count").textContent = evs.length + " הופעות";
+    if (!evs.length) { list.append(h("div", { class: "state" }, h("h3", { text: "אין הופעות קרובות שצריכות טכנאי" }), "הופעה מאושרת עם \"כן\" בעמודה J תופיע כאן.")); return; }
+    const byToken = {}; Object.values(S.techs).forEach(t => { byToken[t.token] = t; });
+    const opts = {}; S.answers.forEach(a => { const t = byToken[a.token]; if (t && a.answer && a.answer !== "לא יכול") (opts[a.month + "|" + a.sid] = opts[a.month + "|" + a.sid] || []).push({ label: t.label, answer: a.answer }); });
+    if (state.schMsg) list.append(h("div", { class: "notice" + (state.schMsg.bad ? "" : " ok") }, h("strong", { text: state.schMsg.title }), ...state.schMsg.lines.map(l => h("div", { text: l }))));
+
+    const body = h("tbody");
+    let month = "";
+    for (const p of evs) {
+      const k = schKey(p.d);
+      if (k !== month) {
+        month = k;
+        const M = S.months[k], inMonth = evs.filter(x => schKey(x.d) === k), noTech = inMonth.filter(x => !clean(x.tech)).length;
+        const head = h("div", { class: "mhead sch-mh" }), side = h("div", { class: "sch-side" });
+        const tokens = new Set(Object.values(S.techs).map(t => t.token));
+        const who = M ? new Set(S.answers.filter(a => a.month === k && a.answer && tokens.has(a.token)).map(a => a.token)).size : 0;
+        const step = !M ? 1 : M.finalAt ? 4 : M.status === "open" ? 2 : 3;
+        const STEPS = [["לבדיקה", inMonth.length + " הופעות"], ["אצל הטכנאים", M ? "ענו " + who + " מתוך " + tokens.size : ""], ["שיבוץ", noTech ? noTech + " בלי טכנאי" : "כולם שובצו"], ["נשלח", M && M.finalAt ? dmy(new Date(M.finalAt)).slice(0, 5) : ""]];
+        const bar = h("ol", { class: "sch-steps" }, STEPS.map(([t, sub], i) => h("li", { class: i + 1 < step ? "done" : i + 1 === step ? "cur" : "" },
+          h("b", { text: i + 1 < step ? "✓" : String(i + 1) }), h("span", null, t, sub && i + 1 <= step ? h("small", { text: sub }) : null))));
+        head.append(h("div", { class: "sch-top" }, h("span", { class: "sch-name", text: schLabel(k) }), bar), side);
+        const btn = (txt, primary, fn) => { const b = h("button", { class: "shotbtn" + (primary ? " pri" : ""), type: "button", text: txt }); b.addEventListener("click", () => fn(b)); side.append(b); };
+        const panel = kind => { state.schPanel = state.schPanel && state.schPanel.k === k && state.schPanel.kind === kind ? null : { k, kind }; render(); };
+        if (step === 1) {
+          btn("אישור ושליחה לטכנאים", true, async b => { await schAct(b, "approveMonth", [k, false], "לאשר את " + schLabel(k) + " (" + inMonth.length + " הופעות)? אחרי האישור יופיעו כפתורי וואטסאפ לשליחה לטכנאים."); if (state.sch.months[k]) { state.schPanel = { k, kind: "open" }; render(); } });
+        } else {
+          const pub = new Set(M.events.map(e => e.sid)), added = inMonth.filter(x => !pub.has(x.sid)).length;
+          if (added) btn("הוספת " + added + " תאריכים חדשים לטכנאים", false, b => schAct(b, "approveMonth", [k, false]));
+          if (step === 2) {
+            btn("וואטסאפ לטכנאים", false, () => panel("open"));
+            btn("סיום איסוף ומעבר לשיבוץ", true, b => schAct(b, "setMonthStatus", [k, "closed"]));
+          } else if (step === 3) {
+            btn("חזרה לאיסוף אופציות", false, b => schAct(b, "setMonthStatus", [k, "open"]));
+            btn("שליחת הסידור לטכנאים", true, async b => { await schAct(b, "markFinal", [k]); state.schPanel = { k, kind: "final" }; render(); });
+          } else {
+            btn("וואטסאפ עם הסידור", false, () => panel("final"));
+            btn("חזרה לשיבוץ", false, b => schAct(b, "setMonthStatus", [k, "closed", true]));
+          }
+        }
+        body.append(h("tr", { class: "mrow" }, h("td", { colspan: "5" }, head)));
+        if (M && state.schPanel && state.schPanel.k === k) body.append(h("tr", { class: "sch-panel" }, h("td", { colspan: "5" }, waPanel(k, state.schPanel.kind, inMonth))));
+      }
+      const tech = clean(p.tech), tt = tech ? techTone(tech) : null, wk = p.d.getDay() >= 5;
+      const os = (opts[k + "|" + p.sid] || []).sort((a, b) => (a.answer === "יכול" ? 0 : 1) - (b.answer === "יכול" ? 0 : 1) || a.label.localeCompare(b.label, "he"));
+      const optCell = h("td", { class: !os.length && !(S.months[k] && !tech) ? "opt-none" : null }, h("div", { class: "sch-opts" }, os.length ? os.map(o => {
+        const on = techSplit(tech).includes(apos(o.label));
+        const b = h("button", { type: "button", class: "sch-chip " + (o.answer === "יכול" ? "y" : "m") + (on ? " on" : ""), title: on ? "לחיצה מבטלת את השיבוץ" : "לחיצה משבצת את " + o.label, text: o.label + (o.answer === "אופציה" ? " (אופציה)" : "") });
+        b.addEventListener("click", () => schAssign({ sid: p.sid }, o.label, b));
+        return b;
+      }) : h("span", { class: "sch-empty", text: S.months[k] && !tech ? "עוד אין תשובות" : "" })));
+      body.append(h("tr", { class: wk ? "wknd" : null },
+        h("td", { class: "dcol num" }, h("div", { text: dmy(p.d).slice(0, 5) }), h("div", { class: "wk", text: fWeek.format(p.d) })),
+        h("td", { text: p.name }),
+        h("td", { text: p.loc || "" }),
+        h("td", { class: tt ? "tech-on" : "need", style: tt ? toneVars(tt) : null }, h("div", { class: "tw" }, h("span", { class: "cell", text: tech || "לא שובץ" }))),
+        optCell));
+    }
+    const SL = ["תאריך", "הופעה", "מיקום", "טכנאי", "אופציות"];
+    body.querySelectorAll("tr:not(.mrow):not(.sch-panel)").forEach(tr => [...tr.children].forEach((td, i) => { if (SL[i]) td.dataset.label = SL[i]; }));
+    list.append(h("div", { class: "tblwrap" }, h("table", { class: "tbl sch" },
+      h("thead", null, h("tr", null, ["תאריך", "הופעה", "מיקום", "טכנאי", "אופציות מהטכנאים"].map(t => h("th", { text: t })))), body)));
+    list.append(h("div", { class: "sch-legend", text: "ירוק = יכול, כתום = אופציה. לחיצה על שם משבצת אותו בעמודת הטכנאי, ולחיצה נוספת מבטלת. השיבוץ מופיע גם בלשונית \"טבלה\"." }));
+  }
+
+  // ---------- technicians: directory + management panel ----------
+  const PAYS = ["עוסק פטור", "עוסק מורשה", "שכיר"];
+  const MAIL_AUTO = true;
+  const techFull = t => [t.first, t.last].map(clean).filter(Boolean).join(" ");
+  function techLabel(t) {
+    const f = clean(t.first); if (!f) return techFull(t);
+    const dup = [...state.techs.values()].filter(x => clean(x.first) === f).length > 1;
+    return dup ? techFull(t) : f;
+  }
+  function findTech(name) {
+    const k = norm(name); if (!k) return null;
+    const all = [...state.techs.values()];
+    let m = all.filter(t => norm(techFull(t)) === k); if (m.length === 1) return m[0];
+    m = all.filter(t => norm(t.first) === k); return m.length === 1 ? m[0] : null;
+  }
+  async function techsStart() {}
+  async function techSave(t) { const { id, ...body } = t; await gas("saveTech", { ...body, id }); state.techs.set(id, t); }
+  async function techDelete(id) { await gas("deleteTech", id); state.techs.delete(id); }
+  let techDraft = null, techPanel = null, techDelArm = null;
+  const newId = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function techPanelRefresh() {
+    if (!techPanel) return;
+    const ae = document.activeElement; if (ae && techPanel.contains(ae) && ae.tagName !== "BUTTON") return;
+    renderTechPanel();
+  }
+  // Each row keeps one object for the technician, so a later field never overwrites an earlier one with an old value.
+  async function saveTechField(t, patch, isDraft) {
+    Object.assign(t, patch);
+    if (!clean(t.first) && !clean(t.last)) return;
+    try {
+      await gas("saveTech", { first: clean(t.first), last: clean(t.last), phone: clean(t.phone), pay: t.pay || "", rate: t.rate === "" || t.rate == null ? "" : Number(t.rate), id: t.id });
+      state.techs.set(t.id, t);
+      if (isDraft && techDraft === t) techDraft = null;
+      toast("נשמר"); render();
+    } catch { toast("השמירה לא הצליחה. נסו שוב."); }
+  }
+  function renderTechPanel() {
+    if (!techPanel) return;
+    const box = techPanel.querySelector(".tp-body"); box.replaceChildren();
+    const ro = state.dbMode === "none" || state.dbMode === "readonly";
+    const list = [...state.techs.values()].sort((a, b) => techFull(a).localeCompare(techFull(b), "he"));
+    if (techDraft) list.push(techDraft);
+    const inp = (t, key, opts, isDraft) => {
+      const i = h("input", { class: "cell tp-in", value: t[key] ?? "", placeholder: opts.ph, type: opts.type || "text", inputmode: opts.mode || null, dir: opts.ltr ? "ltr" : null, "aria-label": opts.ph, disabled: ro, min: opts.type === "number" ? "0" : null, step: opts.type === "number" ? "1" : null });
+      i.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); i.blur(); } });
+      i.addEventListener("change", () => saveTechField(t, { [key]: i.value }, isDraft));
+      return i;
+    };
+    const rows = list.map(t => {
+      const isDraft = t === techDraft;
+      const sel = h("select", { class: "cell tp-in", "aria-label": "סטטוס תשלום", disabled: ro }, h("option", { value: "", text: "סטטוס תשלום" }), PAYS.map(p => h("option", { value: p, text: p, selected: t.pay === p })));
+      sel.addEventListener("change", () => saveTechField(t, { pay: sel.value }, isDraft));
+      const del = h("button", { class: "btn tp-del", type: "button", disabled: ro, text: techDelArm === t.id ? "לאשר מחיקה?" : "הסרה" });
+      del.addEventListener("click", async () => {
+        if (isDraft) { techDraft = null; renderTechPanel(); return; }
+        if (techDelArm !== t.id) { techDelArm = t.id; renderTechPanel(); setTimeout(() => { if (techDelArm === t.id) { techDelArm = null; renderTechPanel(); } }, 4000); return; }
+        techDelArm = null;
+        try { await techDelete(t.id); toast("הטכנאי הוסר"); render(); renderTechPanel(); } catch { toast("ההסרה לא הצליחה"); }
+      });
+      return h("tr", { class: techDelArm === t.id ? "arm" : null }, h("td", null, inp(t, "first", { ph: "שם פרטי" }, isDraft)), h("td", null, inp(t, "last", { ph: "שם משפחה" }, isDraft)),
+        h("td", null, inp(t, "phone", { ph: "טלפון", type: "tel", mode: "tel", ltr: true }, isDraft)), h("td", null, sel),
+        h("td", null, inp(t, "rate", { ph: "₪ לשעה", type: "number", mode: "numeric" }, isDraft)), h("td", null, signCell(t)), h("td", null, del));
+    });
+    box.append(h("div", { class: "tblwrap" }, h("table", { class: "tbl tp-tbl" },
+      h("thead", null, h("tr", null, ["שם פרטי", "שם משפחה", "טלפון", "סטטוס תשלום", "שכר לשעה (₪)", "הסכם", ""].map(x => h("th", { text: x })))),
+      h("tbody", null, rows.length ? rows : h("tr", null, h("td", { colspan: "7", class: "tp-empty", text: "עוד אין טכנאים ברשימה. אפשר להוסיף ידנית או לייבא מהשיבוצים הקיימים." }))))));
+    // names already used in assignments but not in the directory
+    const have = new Set([...state.techs.values()].flatMap(t => [norm(techFull(t)), norm(t.first)]));
+    const missing = [...new Set([...state.assign.values()].map(a => clean(a.tech)).filter(x => x && !have.has(norm(x))))].sort((a, b) => a.localeCompare(b, "he"));
+    if (missing.length && !ro) box.append(h("div", { class: "tp-sug" }, h("span", { text: "משובצים אבל עוד לא ברשימה:" }),
+      missing.map(n => h("button", { class: "chipbtn", type: "button", text: "הוספה: " + n, onclick: async () => { const [first, ...rest] = n.split(" "); await saveTechField({ id: newId() }, { first, last: rest.join(" ") }, false); } }))));
+    if (!ro) box.append(h("button", { class: "btn primary", type: "button", text: "הוספת טכנאי", onclick: () => { if (!techDraft) techDraft = { id: newId(), first: "", last: "", phone: "", pay: "", rate: "" }; renderTechPanel(); const f = techPanel.querySelector("tbody tr:last-child input"); if (f) f.focus(); } }));
+    box.append(h("div", { class: "shot-hint", text: ro ? "אין הרשאה לערוך את רשימת הטכנאים." : "השינויים נשמרים אוטומטית. פרטי התשלום והשכר מוצגים רק כאן, ורק למי שיש לו גישה לדאשבורד." }));
+  }
+  function signCell(t) {
+    const x = state.sch && state.sch.techs && state.sch.techs[t.id];
+    if (!state.sch) return h("span", { class: "muted", text: "…" });
+    if (x && x.signed) return h("span", { class: "sign-ok", title: "נחתם בשם " + x.signed.name, text: "✓ חתם " + x.signed.at.slice(8, 10) + "/" + x.signed.at.slice(5, 7) });
+    return h("span", { class: "sign-no", text: "לא חתם" });
+  }
+  function openTechs() {
+    loadSched().then(() => techPanelRefresh());
+    if (techPanel) return;
+    const close = () => { techPanel.remove(); techPanel = null; techDraft = null; techDelArm = null; render(); };
+    techPanel = h("div", { class: "shot-ov", role: "dialog", "aria-label": "ניהול טכנאים" },
+      h("div", { class: "shot-box tp-box" }, h("div", { class: "shot-top" }, h("strong", { text: "ניהול טכנאים" }), h("button", { class: "btn", type: "button", text: "סגירה", onclick: close })), h("div", { class: "tp-body" })));
+    techPanel.addEventListener("click", ev => { if (ev.target === techPanel) close(); });
+    document.body.append(techPanel); renderTechPanel();
+  }
+
+  // ---------- reminders (technician WhatsApp on click, artist e-mail status) ----------
+  const waLink = (phone, text) => { let p = clean(phone).replace(/[^\d]/g, ""); if (p.startsWith("0")) p = "972" + p.slice(1); return p.length >= 11 ? "https://wa.me/" + p + "?text=" + encodeURIComponent(text) : null; };
+  function techMsg(e, t, n) {
+    const v = tplVars(e, n, tplOpts());
+    v["שם_טכנאי"] = clean(t.first) || techLabel(t);
+    return fillTpl(curTpl().techBody, v);
+  }
+
+  // ---------- messages panel ----------
+  const curTpl = () => state.tpl || DEFAULT_TPL;
+  const tplOpts = () => ({ dateText: d => fFull.format(d), includeTech: true, venueName: state.venue.name, venueContacts: state.venue.contacts, attached: !!(state.att && curTpl().attach) });
+  async function msgLoad() { try { const r = await gas("getTemplates"); if (r.venue) state.venue = r.venue; state.att = r.att || null; if (r.tpl) state.tpl = { ...DEFAULT_TPL, ...r.tpl }; } catch {} }
+  async function msgSave(t) { const r = await gas("saveTemplates", t); state.tpl = { ...DEFAULT_TPL, ...r }; }
+  async function attUpload(o) { return await gas("saveAttachment", o); }
+  async function attRemove() { await gas("removeAttachment"); }
+  async function msgTest(t, aid) { return await gas("sendTemplateTest", t, aid); }
+  const TPL_KEYS = ["שם_אמן", "הופעה", "תאריך", "תאריך_קצר", "מתי", "מיקום", "במיקום", "סוג", "מפרט_אמן", "איש_קשר", "טכנאי", "חסר", "מפרט_מקום", "פרטי_קשר", "שם_המקום"];
+  const TECH_KEYS = ["שם_טכנאי", "הופעה", "תאריך", "תאריך_קצר", "מתי", "מיקום", "במיקום", "איש_קשר", "מפרט_אמן", "שם_המקום"];
+  const SAMPLE_EV = () => ({ d: new Date(today().getTime() + 14 * 864e5), name: "הופעת דוגמה", loc: "הרחם", tech: "אלעד", aid: "", f: { artist: "שם האמן", showName: "שם ההופעה", seating: "ישיבה", tech: "https://example.com/spec.pdf", contact: "נועה 0501234567", phones: ["0501234567"], missing: ["תמונות"] } });
+  let msgPanel = null;
+  function openMessages() {
+    if (msgPanel) return;
+    const tpl = { ...curTpl() };
+    let last = null, evSel = "";
+    const close = () => { msgPanel.remove(); msgPanel = null; };
+    const inField = (el) => { el.addEventListener("focus", () => { last = el; }); return el; };
+    const subj = inField(h("input", { class: "cell tp-in", value: tpl.artistSubject, "aria-label": "נושא" }));
+    const body = inField(h("textarea", { class: "tp-ta", rows: "13", "aria-label": "תוכן המייל" })); body.value = tpl.artistBody;
+    const tech = inField(h("textarea", { class: "tp-ta", rows: "7", "aria-label": "הודעת וואטסאפ לטכנאי" })); tech.value = tpl.techBody;
+    const pvA = h("div", { class: "tp-pv" }), pvT = h("div", { class: "tp-pv" });
+    const attBox = h("div", { class: "tp-att" });
+    const chips = (keys, target) => h("div", { class: "tp-sug" }, h("span", { text: "הוספת שדה:" }), keys.map(k => h("button", { class: "chipbtn", type: "button", text: k.replace(/_/g, " "), onclick: () => {
+      const el = last && target.includes(last) ? last : target[0], a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a;
+      el.setRangeText("%" + k + "%", a, z, "end"); el.focus(); update();
+    } })));
+    const evs = () => ((state.built && state.built.evs) || []).filter(e => e.f && dayDiff(e.d) >= -1 && !e.hidden).sort((x, y) => x.d - y.d);
+    const sel = h("select", { class: "cell tp-in", "aria-label": "הופעה לתצוגה מקדימה" });
+    sel.append(h("option", { value: "", text: "הופעת דוגמה" }), evs().slice(0, 30).map(e => h("option", { value: e.aid, text: dmy(e.d) + " · " + e.name })));
+    sel.addEventListener("change", () => { evSel = sel.value; update(); });
+    const pick = () => evs().find(e => e.aid === evSel) || SAMPLE_EV();
+    const update = () => {
+      const e = pick(), n = dayDiff(e.d), o = { ...tplOpts(), attached: !!(state.att && chk.checked) };
+      const vv = tplVars(e, Math.max(0, n), o);
+      pvA.replaceChildren(h("div", { class: "tp-pv-s", text: fillTpl(subj.value, vv) }), h("div", { text: fillTpl(body.value, vv) }), state.att && chk.checked ? h("div", { class: "tp-pv-a", text: "קובץ מצורף: " + state.att.name }) : null);
+      const tv = tplVars(e, Math.max(0, Math.min(7, n)), o); tv["שם_טכנאי"] = "אלעד";
+      pvT.textContent = fillTpl(tech.value, tv);
+    };
+    const chk = h("input", { type: "checkbox", id: "tp-chk" }); chk.checked = !!tpl.attach; chk.addEventListener("change", update);
+    const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+    const renderAtt = () => {
+      attBox.replaceChildren();
+      if (!MAIL_AUTO) { attBox.append(h("div", { class: "assign-note", text: "צירוף קובץ למייל זמין באתר של גוגל." })); return; }
+      const file = h("input", { type: "file", accept: ".pdf,.doc,.docx,.png,.jpg,.jpeg", hidden: true });
+      file.addEventListener("change", async () => {
+        const fl = file.files[0]; if (!fl) return;
+        if (fl.size > 8 * 1048576) { toast("הקובץ גדול מדי (עד 8MB)"); return; }
+        toast("מעלה…");
+        try {
+          const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(fl); });
+          state.att = await attUpload({ name: fl.name, mime: fl.type || "application/octet-stream", b64 });
+          toast("הקובץ הוחלף"); renderAtt(); update();
+        } catch (err) { toast("ההעלאה לא הצליחה"); }
+      });
+      attBox.append(h("label", { for: "tp-chk", class: "tp-chk" }, chk, " לצרף קובץ לכל מייל"),
+        state.att ? h("div", { class: "tp-file" }, h("strong", { text: state.att.name }), " · " + fmtSize(state.att.size) + " · עודכן " + dmy(new Date(state.att.updatedAt))) : h("div", { class: "muted", text: "עוד לא הועלה קובץ." }),
+        h("div", { class: "shot-acts" }, h("button", { class: "btn", type: "button", text: state.att ? "החלפת קובץ" : "העלאת קובץ", onclick: () => file.click() }), file,
+          state.att ? h("button", { class: "btn", type: "button", text: "הסרת הקובץ", onclick: async () => { try { await attRemove(); state.att = null; renderAtt(); update(); toast("הקובץ הוסר"); } catch { toast("ההסרה לא הצליחה"); } } }) : null),
+        h("div", { class: "shot-hint", text: "הקובץ נשמר בדרייב שלך. כשהמפרט של המקום משתנה, מחליפים כאן את הקובץ והמיילים הבאים ישלחו עם הגרסה החדשה." }));
+    };
+    const read = () => ({ artistSubject: subj.value.trim().slice(0, 200), artistBody: body.value.trim().slice(0, 4000), techBody: tech.value.trim().slice(0, 2000), attach: chk.checked });
+    const save = h("button", { class: "btn primary", type: "button", text: "שמירה", onclick: async () => { try { await msgSave(read()); toast("ההודעות נשמרו"); render(); } catch { toast("השמירה לא הצליחה"); } } });
+    const testRes = h("div", { class: "tp-res" });
+    const testBtn = MAIL_AUTO ? h("button", { class: "btn", type: "button", text: "שליחת מייל בדיקה אליי", onclick: async () => { try { toast("שולח…"); const res = await msgTest(read(), evSel); const msg = typeof res === "string" ? res : "מייל בדיקה נשלח אליך"; testRes.textContent = msg; testRes.className = "tp-res" + (msg.includes("בלי קובץ") ? " rp-warn" : ""); toast("מייל בדיקה נשלח"); } catch (err) { toast("השליחה לא הצליחה"); } } }) : null;
+    const reset = h("button", { class: "btn", type: "button", text: "איפוס לנוסח המקורי", onclick: () => { subj.value = DEFAULT_TPL.artistSubject; body.value = DEFAULT_TPL.artistBody; tech.value = DEFAULT_TPL.techBody; chk.checked = DEFAULT_TPL.attach; update(); } });
+    [subj, body, tech].forEach(el => el.addEventListener("input", update));
+    const content = h("div", { class: "tp-body" },
+      h("h3", { class: "rp-h", text: "מייל לאמן" }), h("div", { class: "shot-hint", text: "נשלח אוטומטית 14 ימים לפני ההופעה. שורה שהשדה שלה ריק (למשל אין מפרט) מדולגת לבד." }),
+      h("label", { class: "tp-l" }, h("span", { text: "נושא" }), subj), h("label", { class: "tp-l" }, h("span", { text: "תוכן" }), body), chips(TPL_KEYS, [subj, body]), attBox,
+      h("h3", { class: "rp-h", text: "וואטסאפ לטכנאי" }), h("div", { class: "shot-hint", text: "נפתח מוכן בוואטסאפ בלחיצה, שבוע לפני ההופעה." }),
+      h("label", { class: "tp-l" }, h("span", { text: "תוכן" }), tech), chips(TECH_KEYS, [tech]),
+      h("h3", { class: "rp-h", text: "תצוגה מקדימה" }), h("label", { class: "tp-l" }, h("span", { text: "הופעה" }), sel),
+      h("div", { class: "tp-k", text: "מייל" }), pvA, h("div", { class: "tp-k", text: "וואטסאפ" }), pvT,
+      h("div", { class: "shot-acts tp-foot" }, save, testBtn, reset), testRes);
+    msgPanel = h("div", { class: "shot-ov", role: "dialog", "aria-label": "הודעות" },
+      h("div", { class: "shot-box tp-box" }, h("div", { class: "shot-top" }, h("strong", { text: "הודעות" }), h("button", { class: "btn", type: "button", text: "סגירה", onclick: close })), content));
+    msgPanel.addEventListener("click", ev => { if (ev.target === msgPanel) close(); });
+    document.body.append(msgPanel); renderAtt(); update();
+  }
+
+  // ---------- month snapshot (PNG drawn on a canvas, always in the light palette) ----------
+  const CAM_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+  const SHOT_TONES = [null, ["#2F6FB0","#E2EDF8"], ["#2C7D4F","#DFF0E5"], ["#8240A3","#F0E4F6"], ["#B5600E","#FBEBD8"], ["#A82D5B","#F8E2EB"], ["#0F7479","#DCF0F0"], ["#6E5C24","#F0EBDC"], ["#4650C2","#E5E7F8"]];
+  const SC = { bg: "#FFFFFF", page: "#F1F2EE", ink: "#1C2129", muted: "#5E6570", faint: "#8A909A", line: "#D6D9D0", accent: "#3B3FB6", accentSoft: "#E4E5F7", wk: "#F4F1E8", warn: "#A8620A", warnSoft: "#FBEBD3", wkTxt: "#B5600E" };
+  function wrapText(ctx, text, maxW) {
+    const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
+    let cur = "";
+    for (const w of words) {
+      const t = cur ? cur + " " + w : w;
+      if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+  async function shotMonth(m, evs, btn) {
+    const list = evs.filter(e => !e.hidden);
+    if (!list.length) { toast("אין שורות להצגה בחודש הזה"); return; }
+    if (btn) btn.disabled = true;
+    try {
+      const F = "Heebo, 'Segoe UI', Arial, sans-serif", FD = "Rubik, Heebo, 'Segoe UI', Arial, sans-serif";
+      try { await Promise.all(["400 15px Heebo", "600 15px Heebo", "700 30px Rubik"].map(x => document.fonts.load(x))); } catch {}
+      const W = 1000, P = 32, S = 2;
+      const cols = [["תאריך", 128], ["שם", 290], ["מיקום", 150], ["טכנאי", 150], ["הערות", W - 2 * P - 718]];
+      const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+      // measure rows
+      const rowsM = list.map(e => {
+        ctx.font = "600 15px " + F; const nameL = wrapText(ctx, e.name, cols[1][1] - 24);
+        ctx.font = "italic 14px " + F; const noteL = wrapText(ctx, e.notes, cols[4][1] - 24);
+        return { e, nameL, noteL, hgt: Math.max(52, 18 + 21 * Math.max(nameL.length, noteL.length)) };
+      });
+      const used = [...new Set(list.map(e => clean(e.loc)).filter(Boolean))];
+      const headH = 96, thH = 40, H = P + headH + thH + rowsM.reduce((a, r) => a + r.hgt, 0) + (used.length ? 56 : 0) + P;
+      cv.width = W * S; cv.height = H * S; ctx.scale(S, S);
+      ctx.direction = "rtl"; ctx.textBaseline = "middle";
+      ctx.fillStyle = SC.page; ctx.fillRect(0, 0, W, H);
+      // title
+      ctx.textAlign = "right"; ctx.fillStyle = SC.ink; ctx.font = "700 30px " + FD; ctx.fillText(m, W - P, P + 22);
+      ctx.fillStyle = SC.muted; ctx.font = "400 15px " + F;
+      ctx.fillText("סידור הופעות וטכנאים · " + list.length + " הופעות · עודכן " + dmy(new Date()), W - P, P + 60);
+      // table frame
+      let y = P + headH; const x0 = P, x1 = W - P;
+      ctx.fillStyle = SC.ink; ctx.fillRect(x0, y, x1 - x0, thH);
+      ctx.font = "600 14px " + F; ctx.fillStyle = SC.page;
+      let cx = x1; const colX = [];
+      for (const [t, w] of cols) { colX.push([cx, w]); ctx.fillText(t, cx - 12, y + thH / 2); cx -= w; }
+      y += thH;
+      for (const r of rowsM) {
+        const e = r.e, n = dayDiff(e.d), wd = e.d.getDay(), wk = wd === 5 || wd === 6;
+        ctx.fillStyle = wk ? SC.wk : SC.bg; ctx.fillRect(x0, y, x1 - x0, r.hgt);
+        const mid = y + r.hgt / 2;
+        // date
+        let [rx] = colX[0];
+        ctx.textAlign = "right"; ctx.fillStyle = SC.ink; ctx.font = "600 15px " + F; ctx.fillText(dmy(e.d), rx - 12, mid - 9);
+        ctx.fillStyle = wk ? SC.wkTxt : SC.faint; ctx.font = (wk ? "600 " : "400 ") + "12px " + F; ctx.fillText(fWeek.format(e.d), rx - 12, mid + 11);
+        // name
+        [rx] = colX[1]; ctx.fillStyle = SC.ink; ctx.font = "600 15px " + F;
+        r.nameL.forEach((l, i) => ctx.fillText(l, rx - 12, mid + (i - (r.nameL.length - 1) / 2) * 21));
+        // location
+        let [lx, lw] = colX[2]; const lt = locTone(e.loc);
+        if (lt) { const [c, s] = SHOT_TONES[lt]; ctx.fillStyle = s; ctx.fillRect(lx - lw, y, lw, r.hgt); ctx.fillStyle = c; ctx.fillRect(lx - 4, y, 4, r.hgt); ctx.font = "600 15px " + F; ctx.fillText(e.loc, lx - 14, mid); }
+        else if (n >= 0) { ctx.fillStyle = SC.warnSoft; ctx.fillRect(lx - lw, y, lw, r.hgt); ctx.fillStyle = SC.warn; ctx.font = "400 14px " + F; ctx.fillText("לא נקבע", lx - 12, mid); }
+        // technician
+        let [tx, tw] = colX[3]; const tt = techTone(e.tech);
+        if (tt) { const [c] = SHOT_TONES[tt]; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tx - 17, mid, 5, 0, Math.PI * 2); ctx.fill(); ctx.font = "600 15px " + F; ctx.fillText(e.tech, tx - 30, mid); }
+        else if (n >= 0) { ctx.fillStyle = SC.warnSoft; ctx.fillRect(tx - tw, y, tw, r.hgt); ctx.fillStyle = SC.warn; ctx.font = "400 14px " + F; ctx.fillText("לא שובץ", tx - 12, mid); }
+        // notes
+        const [nx] = colX[4]; ctx.fillStyle = SC.muted; ctx.font = "italic 14px " + F;
+        r.noteL.forEach((l, i) => ctx.fillText(l, nx - 12, mid + (i - (r.noteL.length - 1) / 2) * 21));
+        y += r.hgt;
+        ctx.fillStyle = SC.line; ctx.fillRect(x0, y - 1, x1 - x0, 1);
+      }
+      ctx.strokeStyle = SC.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + .5, P + headH + .5, x1 - x0 - 1, y - P - headH - 1);
+      // legend
+      let lgx = x1; const lgy = y + 28; ctx.font = "400 13px " + F;
+      for (const l of used) {
+        const [c, s] = SHOT_TONES[locTone(l)];
+        ctx.fillStyle = s; ctx.fillRect(lgx - 14, lgy - 7, 14, 14); ctx.fillStyle = c; ctx.fillRect(lgx - 4, lgy - 7, 4, 14);
+        ctx.fillStyle = SC.muted; ctx.fillText(l, lgx - 20, lgy); lgx -= 34 + ctx.measureText(l).width;
+      }
+      const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+      openShot(m, blob, cv.toDataURL("image/png"));
+    } catch (err) { toast("לא הצלחתי ליצור את התמונה"); }
+    finally { if (btn) btn.disabled = false; }
+  }
+  function openShot(m, blob, url) {
+    const name = "סידור " + m + ".png";
+    const file = new File([blob], name, { type: "image/png" });
+    const close = () => ov.remove();
+    const acts = h("div", { class: "shot-acts" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) acts.append(h("button", { class: "btn primary", type: "button", text: "שיתוף", onclick: async () => { try { await navigator.share({ files: [file], title: name }); } catch {} } }));
+    if (navigator.clipboard && window.ClipboardItem) acts.append(h("button", { class: "btn", type: "button", text: "העתקת התמונה", onclick: async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); toast("התמונה הועתקה. אפשר להדביק בוואטסאפ"); } catch { toast("ההעתקה לא נתמכת כאן. השתמשו בהורדה"); } } }));
+    acts.append(h("button", { class: "btn" + (acts.children.length ? "" : " primary"), type: "button", text: "הורדה", onclick: () => downloadBlob(name, blob, url) }));
+    acts.append(h("button", { class: "btn", type: "button", text: "סגירה", onclick: close }));
+    const ov = h("div", { class: "shot-ov", role: "dialog", "aria-label": "צילום " + m },
+      h("div", { class: "shot-box" },
+        h("div", { class: "shot-top" }, h("strong", { text: "צילום " + m }), acts),
+        h("div", { class: "shot-img" }, h("img", { src: url, alt: "סידור " + m })),
+        h("div", { class: "shot-hint", text: "בטלפון אפשר גם ללחוץ לחיצה ארוכה על התמונה כדי לשמור או לשתף." })));
+    ov.addEventListener("click", ev => { if (ev.target === ov) close(); });
+    document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+    document.body.append(ov);
+  }
+  async function downloadBlob(name, blob, url) {
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+      if (dl) { await dl.save({ filename: name, data: blob }); return; }
+    } catch (err) { if (err && err.code === "declined") return; }
+    const a = h("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  }
+
+  function saveLayout() { try { localStorage.setItem("layout", state.layout); } catch {} }
+
+  function stateBox() {
+    const e = state.progErr;
+    if (!e) return h("div", { class: "state" }, h("h3", { text: "טוען את הסידור ואת טופס האמנים" }), "הנתונים נמשכים ישירות מ-Google Sheets.");
+    const map = {
+      noMcp: ["הדאשבורד לא מחובר כאן", "יש לפתוח את הדף מכתובת האתר של Google Apps Script."],
+      needs_reauth: ["צריך לחבר מחדש את Google Sheets", "החיבור פג. אפשר לחבר מחדש ב-claude.ai, בהגדרות ← Connectors, ואז ללחוץ על רענון."],
+      server_not_connected: ["Google Sheets לא מחובר לחשבון", "יש להוסיף את Google Sheets ב-claude.ai, בהגדרות ← Connectors, ואז ללחוץ על רענון."],
+      selection_required: ["יש יותר מחיבור אחד ל-Google Sheets", "בחרו באיזה חיבור להשתמש בחלון ש-claude.ai מציג, ואז לחצו על רענון."],
+      not_in_manifest: ["הגישה לגיליון לא אושרה", "הדף צריך אישור לקרוא מ-Google Sheets. לחצו כדי לאשר."],
+      approval_required: ["הדף מחכה לאישור", "הדף צריך אישור לקרוא מ-Google Sheets. לחצו כדי לאשר."],
+      blocked_by_policy: ["הגישה חסומה על ידי הארגון", "מדיניות הארגון לא מאפשרת לדף הזה לקרוא מ-Google Sheets."],
+      tool_error: ["לא הצלחנו לקרוא את הגיליון", "ייתכן שאין לחשבון המחובר גישה לגיליון."],
+      shape: ["הגיליון החזיר תשובה לא צפויה", "ייתכן שמבנה לשוניות החודשים השתנה."],
+    };
+    const [t, d] = map[e.code] || ["החיבור לגיליון לא זמין כרגע", "נסו לרענן בעוד רגע."];
+    const canRetry = !["noMcp", "blocked_by_policy"].includes(e.code);
+    return h("div", { class: "state" }, h("h3", { text: t }), d,
+      e.code === "tool_error" && e.message ? h("div", { style: "font-size:12px;margin-top:6px", text: String(e.message).slice(0, 200) }) : null,
+      canRetry ? h("div", null, h("button", { class: "btn primary", type: "button", onclick: () => refresh(true), text: ["not_in_manifest", "approval_required"].includes(e.code) ? "אישור וטעינה" : "נסו שוב" })) : null);
+  }
+
+  function showEl(e) {
+    const f = e.f, open = state.open.has(e.key), n = dayDiff(e.d);
+    const fresh = f && e.match !== "old";
+    const cls = ["show"];
+    if (n >= 0 && fresh && f.missing.length) { if (n <= 7) cls.push("urgent"); else if (n <= 21) cls.push("soon"); }
+    const chips = [];
+    if (e.match === "orphan") chips.push(h("span", { class: "chip crit", text: "לא מופיע בסידור" }));
+    if (e.loc) chips.push(h("span", { class: "chip toned", style: toneVars(locTone(e.loc)), text: e.loc }));
+    if (e.match !== "orphan") chips.push(e.tech ? h("span", { class: "chip toned", style: toneVars(techTone(e.tech)), text: "טכנאי: " + e.tech }) : h("span", { class: "chip " + (n >= 0 ? "miss" : ""), text: "אין טכנאי" }));
+    if (e.notes) chips.push(h("span", { class: "chip", text: e.notes.length > 30 ? e.notes.slice(0, 28) + "…" : e.notes }));
+    if (e.match === "near") chips.push(h("span", { class: "chip miss", text: "בטופס: " + fShort(f.d) }));
+    if (e.match === "old") chips.push(h("span", { class: "chip", text: "חומרים מטופס קודם (" + (f.d ? fShort(f.d) : "?") + ")" }));
+    if (!f) chips.push(h("span", { class: "chip", text: "אין טופס אמנים" }));
+    if (fresh) {
+      f.missing.slice(0, 3).forEach(m => chips.push(h("span", { class: "chip miss", text: "חסר: " + m })));
+      if (f.missing.length > 3) chips.push(h("span", { class: "chip miss", text: `+${f.missing.length - 3}` }));
+    }
+    const sub = f && f.showName && norm(f.showName) !== norm(e.name) ? f.showName : (f && norm(f.artist) !== norm(e.name) ? f.artist : "");
+    const done = f ? f.checks.filter(c => c[1]).length : 0;
+    if (e.hidden) cls.push("is-hidden");
+    const el = h("article", { class: cls.join(" "), "data-open": open || null, "data-key": e.key },
+      h("div", { class: "head" },
+      hideBtn(e),
+      h("button", { class: "row", type: "button", "aria-expanded": String(open), onclick: () => { open ? state.open.delete(e.key) : state.open.add(e.key); render(); } },
+        h("div", { class: "date num" },
+          h("div", { class: "d", text: String(e.d.getDate()) }),
+          h("div", { class: "w", text: fWeek.format(e.d) }),
+          h("div", { class: "full", text: dmy(e.d) })),
+        h("div", { class: "ident" },
+          h("div", { class: "name", text: e.name }),
+          sub ? h("div", { class: "title", text: sub }) : null,
+          h("div", { class: "chips" }, chips)),
+        h("div", { class: "side" },
+          h("span", { class: "when" + (n === 0 ? " today" : ""), text: whenLabel(n) }),
+          f ? h("span", { class: "meter", title: `חומרים: ${done} מתוך ${f.checks.length}`, "aria-label": `חומרים: ${done} מתוך ${f.checks.length}` }, f.checks.map(c => h("i", { class: c[1] ? "on" : "" }))) : null,
+          h("span", { class: "caret", "aria-hidden": "true", text: "▾" })))));
+    if (open) el.append(detail(e));
+    return el;
+  }
+
+  function detail(e) {
+    const cur = state.tab[e.key] || "mk";
+    const tabs = [["mk", "שיווק"], ["tc", "טכני"], ["gn", "מידע כללי"]];
+    const pane = cur === "mk" ? marketing(e) : cur === "tc" ? technical(e) : general(e);
+    return h("div", { class: "detail" },
+      e.match !== "orphan" ? assignSummary(e) : null,
+      h("div", { class: "tabs", role: "tablist" }, tabs.map(([k, l]) =>
+        h("button", { type: "button", role: "tab", "data-k": k, "aria-selected": String(k === cur), onclick: () => { state.tab[e.key] = k; render(); }, text: l }))),
+      h("div", { class: "pane", role: "tabpanel" }, pane));
+  }
+
+  // Cards only read the schedule; editing happens in the table.
+  function assignSummary(e) {
+    const item = (l, v) => h("div", { class: "as-item" }, h("span", { class: "as-k", text: l }), h("span", { class: "as-v" + (v ? "" : " muted"), text: v || "לא שובץ" }));
+    return h("div", { class: "assign ro" },
+      item("מיקום", e.loc), item("טכנאי", e.tech), h("div", { class: "as-item wide" }, h("span", { class: "as-k", text: "הערות" }), h("span", { class: "as-v" + (e.notes ? "" : " muted"), text: e.notes || "—" })),
+      h("button", { class: "btn", type: "button", onclick: () => goToTable(e), text: "עריכה בטבלה" }));
+  }
+  function goToTable(e) {
+    state.layout = "table"; saveLayout();
+    if (e.hidden) state.showHidden = true;
+    if (dayDiff(e.d) < 0) state.view = "past"; else state.view = "upcoming";
+    render();
+    setTimeout(() => {
+      const tr = document.querySelector('tr[data-key="' + CSS.escape(e.key) + '"]');
+      if (tr) { tr.scrollIntoView({ block: "center" }); tr.classList.add("flash"); const inp = tr.querySelector("input.cell"); if (inp) inp.focus({ preventScroll: true }); }
+    }, 0);
+  }
+  function assignBar(e) {
+    if (state.dbMode === "none") return h("div", { class: "assign-note", text: "השיבוצים השמורים לא נטענו. לחצו על רענון." });
+    const id = "a" + e.aid.replace(/[^a-z0-9]/gi, "");
+    const ro = state.dbMode === "readonly";
+    const tech = h("input", { id: id + "-t", list: "dl-tech", value: e.tech || "", placeholder: "שם הטכנאי", "aria-label": "טכנאי", disabled: ro });
+    const loc = h("input", { id: id + "-l", list: "dl-loc", value: e.loc || "", placeholder: "בחרו מיקום", "aria-label": "מיקום", disabled: ro });
+    const notes = h("input", { id: id + "-n", value: e.notes || "", maxlength: "200", placeholder: "טקסט חופשי", "aria-label": "הערות", disabled: ro });
+    const cnt = h("span", { class: "cnt num", text: (e.notes || "").length + "/200" });
+    notes.addEventListener("input", () => { cnt.textContent = notes.value.length + "/200"; });
+    const btn = h("button", { class: "btn primary", type: "button", disabled: ro, text: "שמירה" });
+    const save = () => saveAssign(e, tech.value, loc.value, notes.value, btn);
+    btn.addEventListener("click", save);
+    [tech, loc, notes].forEach(i => {
+      i.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); save(); } });
+      i.addEventListener("blur", () => setTimeout(() => { if (state.dirty) render(); }, 0));
+    });
+    const src = e.assigned ? "שובץ בדאשבורד" : (e.schedName ? "מסידור הטכנאים בגיליון" : e.locGuessed ? "המיקום לפי הטקסט בתוכניה" : "");
+    return h("div", { class: "assign" },
+      h("label", { for: id + "-t" }, h("span", { text: "טכנאי" }), tech),
+      h("label", { for: id + "-l" }, h("span", { text: "מיקום" }), loc),
+      h("label", { for: id + "-n", class: "wide" }, h("span", null, "הערות ", cnt), notes),
+      btn,
+      src ? h("span", { class: "src", text: src }) : null,
+      ro ? h("span", { class: "src", text: "צפייה בלבד" }) : null,
+      state.dbMode === "slow" || state.dbMode === "error" ? h("span", { class: "src", text: "השיבוצים השמורים לא נטענו עדיין" }) : null);
+  }
+  function renderDatalists() {
+    const fill = (id, items) => { let dl = $(id); if (!dl) { dl = h("datalist", { id }); document.body.append(dl); } dl.replaceChildren(...items.map(v => h("option", { value: v }))); };
+    fill("dl-tech", knownTechs()); fill("dl-loc", knownLocs());
+  }
+
+  function field(label, value, opts = {}) {
+    const has = filled(value);
+    const k = h("div", { class: "k" }, label, opts.copy && has ? h("button", { class: "copy", type: "button", onclick: () => copy(value), text: "העתקה" }) : null);
+    const v = h("div", { class: "v" + (has ? (opts.txt ? " txt" : "") : " empty"), dir: opts.dir || null, text: has ? value : "לא מולא" });
+    return h("div", { class: "f" + (opts.wide ? " wide" : "") }, k, v);
+  }
+  function linkField(label, text, kind, wide) {
+    const list = urls(text);
+    if (!list.length) return field(label, filled(text) ? text : "", { wide });
+    return h("div", { class: "f" + (wide ? " wide" : "") }, h("div", { class: "k", text: label }),
+      h("div", { class: "links" }, list.map((u, i) => h("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: linkLabel(u, i, kind) }))));
+  }
+  const noForm = () => h("div", { class: "nofm", text: state.forms ? "אין טופס אמנים מקושר להופעה הזו. כשהלהקה תמלא את הטופס עם התאריך הזה, החומרים יופיעו כאן." : "טופס האמנים לא נטען כרגע." });
+  const oldNote = e => e.match === "old" ? h("div", { class: "nofm", text: `החומרים כאן מטופס שמולא להופעה קודמת (${e.f.d ? fFull.format(e.f.d) : e.f.date}). כדאי לוודא שהם עדיין עדכניים.` }) : null;
+  const nearNote = e => e.match === "near" ? h("div", { class: "nofm", text: `בטופס צוין תאריך אחר: ${fFull.format(e.f.d)}. התאריך בסידור: ${fFull.format(e.d)}.` }) : null;
+
+  function marketing(e) {
+    const f = e.f; if (!f) return [noForm()];
+    return [oldNote(e),
+      field("טקסט בעברית לפרסום", f.textHe, { txt: true, copy: true, wide: true }),
+      field("טקסט באנגלית לפרסום", f.textEn, { txt: true, copy: true, wide: true, dir: "ltr" }),
+      linkField("תמונות לפרסום", f.images, "images"),
+      linkField("וידאו לטיזר", f.video, "video"),
+      linkField("סרטון / שמע", f.media, "media"),
+      linkField("רשתות חברתיות", f.social, "social"),
+      field("שם בפייסבוק", f.fb, { copy: true }),
+      field("שם באינסטגרם", f.ig, { copy: true }),
+    ];
+  }
+  function technical(e) {
+    const f = e.f, out = [];
+    if (e.match !== "orphan") out.push(h("div", { class: "sep", text: "מהטבלה" }),
+      field("טכנאי", e.tech), field("מיקום", e.loc),
+      ...(e.notes ? [field("הערות", e.notes, { wide: true })] : []));
+    if (!f) { out.push(noForm()); return out; }
+    out.push(h("div", { class: "sep", text: "מטופס האמנים" }), oldNote(e),
+      linkField("מפרט טכני", f.tech, "tech"),
+      field("איש קשר", f.contact),
+      f.phones.length ? h("div", { class: "f" }, h("div", { class: "k", text: "טלפון" }),
+        h("div", { class: "links" }, f.phones.map(p => h("span", { class: "big num", dir: "ltr" }, fmtPhone(p), " ", h("button", { class: "copy", type: "button", onclick: () => copy(p), text: "העתקה" })))))
+        : field("טלפון", ""),
+      field("אימייל", f.email, { copy: true, dir: "ltr" }),
+      field("נגנים וכלים", f.musicians, { txt: true, wide: true }));
+    return out;
+  }
+  function general(e) {
+    const f = e.f, out = [];
+    if (e.match !== "orphan") out.push(h("div", { class: "sep", text: "מהתוכניה ומהטבלה" }),
+      field("תאריך", fFull.format(e.d)), field("שם המופע (תוכניה)", e.name),
+      field("מיקום", e.loc), field("טכנאי", e.tech),
+      ...(e.progLinks && e.progLinks.length ? [linkField("קישורים מהתוכניה", e.progLinks.join(" "), "", true)] : []),
+      ...(e.notes ? [field("הערות", e.notes, { wide: true })] : []));
+    if (!f) { out.push(noForm()); return out; }
+    out.push(h("div", { class: "sep", text: "מטופס האמנים" }), nearNote(e), oldNote(e),
+      ...(e.match === "orphan" ? [field("תאריך בטופס", f.d ? fFull.format(f.d) : f.date)] : []),
+      field("סוג המופע (עמידה / ישיבה)", f.seating),
+      field("מחיר כרטיסים", f.price),
+      field("ז'אנר", f.genre),
+      field("שם האמן / הלהקה", f.artist),
+      field("שם ההופעה", f.showName),
+      h("div", { class: "f" }, h("div", { class: "k", text: "סטטוס חומרים" }),
+        h("div", { class: "chips" }, f.checks.map(([l, ok]) => h("span", { class: "chip " + (ok ? "ok" : "miss"), text: (ok ? "✓ " : "חסר: ") + l })))),
+      field("הטופס מולא ב-", f.ts));
+    state.extras.forEach(x => out.push(field(x.hd, clean(f._raw[x.j]), { wide: true })));
+    return out;
+  }
+
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1600); }
+  function copy(text) {
+    const done = () => toast("הועתק");
+    try { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done)); } catch { fallbackCopy(text, done); }
+  }
+  function fallbackCopy(text, done) {
+    const ta = h("textarea", { style: "position:fixed;opacity:0" }); ta.value = text; document.body.append(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch {} ta.remove();
+  }
+
+  // ---------- refresh ----------
+  async function refresh(fresh) {
+    if (!mcp || state.loading) return;
+    state.loading = true;
+    const b = $("refresh"); b.disabled = true; b.textContent = "טוען…";
+    // Program first: its first call is where the viewer is asked to allow Google Sheets.
+    try { state.prog = await loadProgram(fresh); state.progErr = null; state.updatedAt = Date.now(); }
+    catch (err) { state.progErr = err || {}; if (AUTHZ.includes(state.progErr.code)) state.prog = null; }
+    await loadAssign();
+    try { state.forms = await loadForm(fresh); state.formErr = null; }
+    catch (err) { state.formErr = err || {}; if (AUTHZ.includes(state.formErr.code)) state.forms = null; }
+    state.loading = false; b.disabled = false; b.textContent = "↻ רענון";
+    render();
+  }
+
+  $("refresh").addEventListener("click", () => { refresh(true); if (state.layout === "sched") loadSched(); });
+  $("btn-techs").addEventListener("click", openTechs);
+  $("btn-msg").addEventListener("click", openMessages);
+  $("q").addEventListener("input", ev => { state.q = ev.target.value; render(); });
+  $("v-up").addEventListener("click", () => { state.view = "upcoming"; render(); });
+  $("v-past").addEventListener("click", () => { state.view = "past"; render(); });
+  $("l-cal").addEventListener("click", () => { state.layout = "cal"; saveLayout(); render(); });
+  $("l-table").addEventListener("click", () => { state.layout = "table"; saveLayout(); render(); });
+  $("t-sched").addEventListener("click", () => { if (state.layout !== "sched" && state.layout !== "docs") state.lozView = state.layout; state.layout = "sched"; saveLayout(); loadSched(); render(); });
+  $("t-docs").addEventListener("click", () => { if (state.layout !== "sched" && state.layout !== "docs") state.lozView = state.layout; state.layout = "docs"; saveLayout(); render(); });
+  $("t-loz").addEventListener("click", () => { state.layout = state.lozView || "table"; saveLayout(); render(); });
+  $("hid").addEventListener("click", openHidden);
+  try { const l = localStorage.getItem("layout"); if (l === "table" || l === "sched" || l === "cal" || l === "docs") state.layout = l; } catch {}
+
+  let PIN = ""; try { PIN = localStorage.getItem("dashPin") || ""; } catch {}
+  let pinBox = null;
+  function askPin(msg) {
+    if (pinBox) { pinBox.querySelector(".pin-msg").textContent = msg || ""; return; }
+    const inp = h("input", { class: "pin-in", type: "password", inputmode: "numeric", autocomplete: "current-password", maxlength: "12", placeholder: "קוד כניסה", "aria-label": "קוד כניסה" });
+    const go = h("button", { class: "btn primary", type: "submit", text: "כניסה" });
+    const form = h("form", { class: "pin-box" }, h("strong", { text: "הרחם ניהול טכני" }), inp, go, h("div", { class: "pin-msg", text: msg || "" }));
+    form.addEventListener("submit", ev => {
+      ev.preventDefault(); go.disabled = true;
+      google.script.run.withSuccessHandler(() => { PIN = inp.value.trim(); try { localStorage.setItem("dashPin", PIN); } catch {} pinBox.remove(); pinBox = null; boot(); })
+        .withFailureHandler(err => { go.disabled = false; inp.value = ""; form.querySelector(".pin-msg").textContent = /LOCKED/.test(String(err && err.message)) ? "יותר מדי ניסיונות. נסה שוב בעוד 15 דקות." : "הקוד לא נכון"; })
+        .api(inp.value.trim(), "ping", []);
+    });
+    pinBox = h("div", { class: "pin-ov" }, form);
+    document.body.append(pinBox); setTimeout(() => inp.focus(), 50);
+  }
+  async function boot() {
+    if (!PIN) { askPin(""); return; }
+    if (!window.google || !google.script || !google.script.run) { state.progErr = { code: "noMcp" }; render(); return; }
+    mcp = true;
+    startDb().then(msgLoad); techsStart();
+    await refresh(false);
+    setInterval(() => { if (!document.hidden && !AUTHZ.includes(state.progErr && state.progErr.code)) { refresh(false); if (state.layout === "sched") loadSched(); } }, 180000);
+  }
+  boot();
+})();
+</script>
